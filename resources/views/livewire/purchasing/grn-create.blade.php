@@ -1,0 +1,204 @@
+<div
+    x-data="{
+        itemDropdownOpen: false,
+        itemSearchLocal: '',
+        allItems: @js($items->map(fn($i) => ['id' => $i->id, 'name' => $i->name, 'barcode' => $i->barcode])),
+        get filteredItems() {
+            if (!this.itemSearchLocal) return this.allItems.slice(0, 8);
+            const q = this.itemSearchLocal.toLowerCase();
+            return this.allItems.filter(i =>
+                i.name.toLowerCase().includes(q) || i.barcode.toLowerCase().includes(q)
+            ).slice(0, 8);
+        },
+        selectItem(item) {
+            $wire.addItem(item.id);
+            this.itemSearchLocal = '';
+            this.itemDropdownOpen = false;
+        },
+        supplierSearch: '',
+        supplierDropdownOpen: false,
+        allSuppliers: @js($suppliers->map(fn($s) => ['id' => $s->id, 'name' => $s->name])),
+        get filteredSuppliers() {
+            if (!this.supplierSearch) return this.allSuppliers;
+            const q = this.supplierSearch.toLowerCase();
+            return this.allSuppliers.filter(s => s.name.toLowerCase().includes(q));
+        },
+        selectSupplier(supplier) {
+            $wire.set('supplierId', supplier.id);
+            this.supplierSearch = supplier.name;
+            this.supplierDropdownOpen = false;
+        }
+    }"
+    @item-added.window="$refs.itemSearch.focus()"
+>
+    <a href="{{ route('purchasing.grn.index') }}" class="text-sm text-brand-blue hover:underline mb-1 inline-block">← Back to GRN List</a>
+    <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-6">New Goods Received Note</h1>
+
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-6">
+        <div class="grid grid-cols-3 gap-4">
+            {{-- Supplier combobox --}}
+            <div class="relative" @click.outside="supplierDropdownOpen = false">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Supplier</label>
+                <input
+                    type="text"
+                    x-model="supplierSearch"
+                    @focus="supplierDropdownOpen = true; supplierSearch = ''"
+                    placeholder="Select supplier"
+                    class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none transition"
+                    autocomplete="off"
+                >
+                <div
+                    x-show="supplierDropdownOpen"
+                    x-cloak
+                    class="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg"
+                >
+                    <template x-if="filteredSuppliers.length === 0">
+                        <div class="px-3.5 py-2.5 text-sm text-gray-400">No matches.</div>
+                    </template>
+                    <template x-for="supplier in filteredSuppliers" :key="supplier.id">
+                        <button
+                            type="button"
+                            @click="selectSupplier(supplier)"
+                            class="w-full text-left px-3.5 py-2.5 text-sm hover:bg-brand-blue/10 dark:hover:bg-brand-blue/20 transition"
+                            :class="$wire.supplierId == supplier.id ? 'bg-brand-blue/5 text-brand-blue font-medium' : 'text-gray-700 dark:text-gray-200'"
+                            x-text="supplier.name"
+                        ></button>
+                    </template>
+                </div>
+                @error('supplier_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Received Date</label>
+                <input type="date" wire:model="receivedDate" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none">
+                @error('received_date') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Payment Status</label>
+                <select wire:model.live="paymentStatus" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none">
+                    <option value="paid">Paid in Full</option>
+                    <option value="credit">Credit</option>
+                    <option value="partial">Partial</option>
+                </select>
+            </div>
+        </div>
+
+        @if ($paymentStatus !== 'credit')
+            <div class="mt-4 max-w-xs">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Paid From</label>
+                <select wire:model="accountId" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none">
+                    <option value="">Select account</option>
+                    @foreach ($accounts as $account)
+                        <option value="{{ $account->id }}">{{ $account->name }} ({{ number_format($account->current_balance, 2) }})</option>
+                    @endforeach
+                </select>
+                @error('account_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+            </div>
+        @endif
+
+        @if ($paymentStatus === 'partial')
+            <div class="mt-4 max-w-xs">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Amount Paid Now</label>
+                <input type="number" step="0.01" min="0" wire:model="paidAmount" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none" placeholder="0.00">
+                @error('paid_amount') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+            </div>
+        @endif
+
+        <div class="mt-4">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Note <span class="text-gray-400 font-normal">(optional)</span></label>
+            <input type="text" wire:model="note" class="w-full max-w-md rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none">
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-6">
+        <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Items</h2>
+
+        <div class="relative mb-4" @click.outside="itemDropdownOpen = false">
+            <input
+                type="text"
+                x-ref="itemSearch"
+                x-model="itemSearchLocal"
+                @focus="itemDropdownOpen = true"
+                @keydown.enter.prevent="filteredItems.length === 1 ? selectItem(filteredItems[0]) : null"
+                placeholder="Scan or search barcode/name..."
+                class="w-full max-w-md rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm font-mono focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none"
+                autofocus
+            >
+            <div
+                x-show="itemDropdownOpen"
+                x-cloak
+                class="absolute z-10 mt-1 w-full max-w-md max-h-64 overflow-y-auto bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg"
+            >
+                <template x-if="filteredItems.length === 0">
+                    <div class="px-4 py-2.5 text-sm text-gray-400">No matches.</div>
+                </template>
+                <template x-for="item in filteredItems" :key="item.id">
+                    <button
+                        type="button"
+                        @click="selectItem(item)"
+                        class="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 flex justify-between items-center"
+                    >
+                        <span x-text="item.name"></span>
+                        <span class="font-mono text-xs text-gray-400" x-text="item.barcode"></span>
+                    </button>
+                </template>
+            </div>
+        </div>
+        @error('lines') <p class="text-red-500 text-xs mb-3">{{ $message }}</p> @enderror
+
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
+                <tr>
+                    <th class="px-3 py-2 font-medium">Item</th>
+                    <th class="px-3 py-2 font-medium w-28">Qty</th>
+                    <th class="px-3 py-2 font-medium w-32">Cost Price</th>
+                    <th class="px-3 py-2 font-medium text-right w-32">Line Total</th>
+                    <th class="px-3 py-2 w-10"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                @forelse ($lines as $itemId => $line)
+                    <tr wire:key="line-{{ $itemId }}">
+                        <td class="px-3 py-2 text-gray-900 dark:text-gray-100">
+                            {{ $line['name'] }}
+                            <span class="block text-xs font-mono text-gray-400">{{ $line['barcode'] }}</span>
+                        </td>
+                        <td class="px-3 py-2">
+                            <input type="number" min="1" wire:model.blur="lines.{{ $itemId }}.quantity" class="w-20 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
+                        </td>
+                        <td class="px-3 py-2">
+                            <input type="number" step="0.01" min="0" wire:model.blur="lines.{{ $itemId }}.cost_price" class="w-24 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
+                        </td>
+                        <td class="px-3 py-2 text-right text-gray-900 dark:text-gray-100">{{ number_format($line['quantity'] * $line['cost_price'], 2) }}</td>
+                        <td class="px-3 py-2">
+                            <button type="button" wire:click="removeLine({{ $itemId }})" class="text-gray-400 hover:text-red-600">×</button>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="px-3 py-6 text-center text-gray-400">No items added yet.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+
+        <div class="flex justify-end mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+            <div class="text-right">
+                <p class="text-xs text-gray-500 dark:text-gray-400">Grand Total</p>
+                <p class="text-xl font-semibold text-gray-900 dark:text-gray-100">{{ number_format($this->grandTotal, 2) }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-end gap-3">
+        <a href="{{ route('purchasing.grn.index') }}" class="px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Cancel</a>
+        <button
+            type="button"
+            wire:click="save"
+            wire:loading.attr="disabled"
+            wire:target="save"
+            class="px-5 py-2.5 bg-brand-blue text-white text-sm font-medium rounded-lg hover:bg-brand-blue/90 shadow-sm disabled:opacity-50"
+        >
+            <span wire:loading.remove wire:target="save">Save GRN</span>
+            <span wire:loading wire:target="save">Saving...</span>
+        </button>
+    </div>
+</div>
