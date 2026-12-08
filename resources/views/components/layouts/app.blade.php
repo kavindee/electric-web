@@ -8,11 +8,22 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 </head>
 <body class="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
-    <div class="flex h-screen overflow-hidden">
-        <aside class="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex-shrink-0 overflow-y-auto">
+    <div class="flex h-dvh overflow-hidden" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
+        {{-- Backdrop behind the mobile drawer --}}
+        <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-gray-900/50 lg:hidden" style="display: none;"></div>
+
+        {{-- Off-canvas drawer below lg, fixed column from lg up --}}
+        <aside id="sidebar"
+            class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full invisible transition-[translate,visibility] duration-200 lg:static lg:translate-x-0 lg:visible bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex-shrink-0 overflow-y-auto"
+            :class="{ '-translate-x-full invisible': !sidebarOpen, 'translate-x-0 visible': sidebarOpen }">
             <div class="flex items-center gap-2 px-4 py-4 border-b border-gray-200 dark:border-gray-700">
                 <img src="{{ $companySettings?->logo_path ? Storage::url($companySettings->logo_path) : asset('images/logo.jpeg') }}" alt="{{ $companySettings->business_name ?? 'PS Auto Care' }}" class="h-8 w-auto rounded">
                 <span class="font-semibold text-brand-blue dark:text-white text-sm">{{ $companySettings->business_name ?? 'PS Auto Care' }}</span>
+                <button type="button" @click="sidebarOpen = false" class="ml-auto p-1 rounded text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 lg:hidden" aria-label="Close menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
 
             <nav class="p-3 space-y-1 text-sm">
@@ -149,15 +160,21 @@
             </nav>
         </aside>
 
-        <div class="flex-1 flex flex-col overflow-hidden">
-            <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-3 flex items-center justify-between flex-shrink-0">
-                <div></div>
-                <div class="flex items-center gap-4">
+        <div class="flex-1 min-w-0 flex flex-col overflow-hidden">
+            <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 lg:px-6 py-3 flex items-center justify-between gap-3 flex-shrink-0">
+                <div>
+                    <button type="button" @click="sidebarOpen = true" class="-ml-2 p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 lg:hidden" aria-label="Open menu" aria-controls="sidebar" :aria-expanded="sidebarOpen">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                     <livewire:theme-toggle />
-                    <span class="text-sm">
+                    <span class="text-sm truncate">
                         {{ auth()->user()->name }}
                         @if ($role = auth()->user()->roles->first())
-                            <span class="text-xs text-gray-400 dark:text-gray-500">({{ $role->name }})</span>
+                            <span class="hidden sm:inline text-xs text-gray-400 dark:text-gray-500">({{ $role->name }})</span>
                         @endif
                     </span>
                     <form method="POST" action="{{ route('logout') }}">
