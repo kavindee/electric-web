@@ -299,7 +299,30 @@ php artisan up
 
 The prompt must end with `app$` after the first line. If it does not, stop: the `cd` failed and the rest would fail too. If a command in the middle fails, run `php artisan up` by hand so visitors do not stay on the maintenance page. `git pull` only fetches what has been pushed to GitHub, and prints `Already up to date.` when there is nothing new.
 
-If you rebuilt the CSS or JavaScript, replace the old build. First run `rm -rf public/build` on the server (in the `app` folder), then run the `scp` command from step 7 (replace `DOMAIN` there with `sound-orchid-crane-10.hostingersite.com`). Take a database backup before any update that includes migrations. If you change `.env`, run `php artisan optimize` again.
+Take a database backup before any update that includes migrations. If you change `.env`, run `php artisan optimize` again.
+
+#### Uploading a new CSS/JavaScript build
+
+Only needed when views, CSS or JavaScript changed. Every build creates new file names, so replace the old folder instead of copying over it. Uploading to a temporary folder first keeps the old styles in place until the new ones are fully uploaded.
+
+1. On your computer (a prompt starting with `PS D:\...`), build and upload to a temporary folder. `PORT`, `USER` and `HOST` are the SSH details from hPanel:
+
+   ```powershell
+   npm run build
+   scp -P PORT -r public/build USER@HOST:domains/sound-orchid-crane-10.hostingersite.com/app/public/build_new
+   ```
+
+2. On the server, swap it in:
+
+   ```bash
+   cd ~/domains/sound-orchid-crane-10.hostingersite.com/app/public
+   rm -rf build
+   mv build_new build
+   ```
+
+3. Refresh the browser with Ctrl+F5.
+
+Never upload `public/hot` (it exists only while `npm run dev` runs and would make the live site load styles from your computer). `scp` uses a capital `-P` for the port, where `ssh` uses `-p`.
 
 ### Hostinger notes
 
