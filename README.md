@@ -285,10 +285,10 @@ On your computer, commit and push your changes to GitHub. If any views, CSS or J
 npm run build
 ```
 
-On the server:
+On the server (connect with `ssh -p PORT USER@HOST` first). This block uses the real folder of the current live site, so it can be copied as it is. If the site moves to another domain, check the folder name with `ls ~/domains`:
 
 ```bash
-cd ~/domains/DOMAIN/app
+cd ~/domains/sound-orchid-crane-10.hostingersite.com/app
 php artisan down
 git pull
 composer2 install --no-dev --optimize-autoloader
@@ -297,7 +297,9 @@ php artisan optimize
 php artisan up
 ```
 
-If you rebuilt the CSS or JavaScript, replace the old build. First run `rm -rf public/build` on the server (in the `app` folder), then run the `scp` command from step 7. Take a database backup before any update that includes migrations. If you change `.env`, run `php artisan optimize` again.
+The prompt must end with `app$` after the first line. If it does not, stop: the `cd` failed and the rest would fail too. If a command in the middle fails, run `php artisan up` by hand so visitors do not stay on the maintenance page. `git pull` only fetches what has been pushed to GitHub, and prints `Already up to date.` when there is nothing new.
+
+If you rebuilt the CSS or JavaScript, replace the old build. First run `rm -rf public/build` on the server (in the `app` folder), then run the `scp` command from step 7 (replace `DOMAIN` there with `sound-orchid-crane-10.hostingersite.com`). Take a database backup before any update that includes migrations. If you change `.env`, run `php artisan optimize` again.
 
 ### Hostinger notes
 
