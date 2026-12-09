@@ -185,7 +185,7 @@
                 </div>
             </header>
 
-            <main class="flex-1 overflow-y-auto overscroll-contain p-6">
+            <main class="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
                 {{ $slot }}
             </main>
         </div>
