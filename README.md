@@ -106,6 +106,28 @@ Open http://127.0.0.1:8000 and log in.
 - `composer dev` runs `php artisan pail`, which needs the `pcntl` extension (not available on Windows). When it fails, the other processes are stopped too.
 - `composer setup` generates a new `APP_KEY`, replacing the current one.
 
+## Installable app (PWA)
+
+The site can be installed on phones and computers as **Electro POS**. It is a web app, so it still needs an internet connection: sales and stock are always read live from the server.
+
+- **Android (Chrome):** open the site, then choose **Install app** or **Add to Home screen** from the menu.
+- **iPhone or iPad (Safari):** tap **Share**, then **Add to Home Screen**.
+- **Desktop (Chrome or Edge):** click the install icon in the address bar.
+
+It only installs over **HTTPS** (or on `localhost`).
+
+| File | Purpose |
+| --- | --- |
+| `public/manifest.json` | App name, colours, start page and icons |
+| `public/sw.js` | Service worker. It only shows the offline page when the network fails and never caches pages or data |
+| `public/offline.html` | The "You're offline" page |
+| `public/icons/` | Icon sizes (`icon-192`, `icon-512`, `maskable-512`, `apple-touch-icon`, `favicon-64`) |
+| `resources/views/components/pwa-head.blade.php` | The tags and the service worker registration, included in both layouts |
+
+To change the name or colours, edit `public/manifest.json` (and `apple-mobile-web-app-title` in `pwa-head.blade.php`). If you change `offline.html` or the icons, also change `CACHE_VERSION` in `public/sw.js`. Installed apps keep the old name and icon until they are uninstalled and installed again.
+
+These are plain files and views, so deploying needs only `git pull` and `php artisan optimize` on the server. No new build is needed.
+
 ## Deploying to Hostinger (Premium plan or higher, with SSH)
 
 The code is pulled from GitHub over SSH. `public/build` (compiled CSS and JavaScript) is not in Git, so it is built on your computer and copied to the server.

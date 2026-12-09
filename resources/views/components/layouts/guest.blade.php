@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $companySettings->business_name ?? config('app.name') }} - Login</title>
+    <x-pwa-head />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen flex items-center justify-center relative overflow-hidden bg-gray-900">
