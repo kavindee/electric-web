@@ -11,7 +11,7 @@
 
     {{-- Background: video on desktop, poster image on mobile --}}
     <div class="absolute inset-0 -z-10">
-        <img src="{{ asset('images/login-bg-poster.png') }}"
+        <img src="{{ asset('images/login-bg-mobile.jpeg') }}"
              alt=""
              class="w-full h-full object-cover md:hidden">
 
