@@ -71,7 +71,7 @@
         }
     </style>
 </head>
-<body onload="window.print()">
+<body onload="setTimeout(function () { window.print(); }, 500)">
     <div class="center">
         @if ($companySettings?->receipt_logo_path)
             <img src="{{ Storage::url($companySettings->receipt_logo_path) }}" style="height: 40px; margin-bottom: 4px;">
