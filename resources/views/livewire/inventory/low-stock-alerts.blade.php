@@ -8,7 +8,7 @@
         <table class="max-sm:whitespace-nowrap w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                 <tr>
-                    <th class="px-4 py-3 font-medium">Barcode</th>
+                    @barcodes<th class="px-4 py-3 font-medium">Barcode</th>@endbarcodes
                     <th class="px-4 py-3 font-medium">Name</th>
                     <th class="px-4 py-3 font-medium">Category</th>
                     <th class="px-4 py-3 font-medium text-right">Current Stock</th>
@@ -20,7 +20,7 @@
             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                 @forelse ($items as $item)
                     <tr wire:key="low-stock-{{ $item->id }}">
-                        <td class="px-4 py-3 font-mono text-xs text-gray-600 dark:text-gray-300">{{ $item->barcode }}</td>
+                        @barcodes<td class="px-4 py-3 font-mono text-xs text-gray-600 dark:text-gray-300">{{ $item->barcode }}</td>@endbarcodes
                         <td class="px-4 py-3 text-gray-900 dark:text-gray-100">{{ $item->name }}</td>
                         <td class="px-4 py-3 text-gray-500 dark:text-gray-400">{{ $item->category->name ?? '—' }}</td>
                         <td class="px-4 py-3 text-right text-red-600 dark:text-red-400 font-medium">{{ $item->current_stock }}</td>
@@ -31,7 +31,7 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 text-right">
-                            <a href="{{ route('inventory.items', ['search' => $item->barcode]) }}" class="text-brand-blue hover:underline text-sm font-medium">
+                            <a href="{{ route('inventory.items', ['search' => \App\Models\CompanySettings::barcodesEnabled() && $item->barcode ? $item->barcode : $item->name]) }}" class="text-brand-blue hover:underline text-sm font-medium">
                                 View
                             </a>
                         </td>

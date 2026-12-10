@@ -21,6 +21,7 @@ class CompanySettingsForm extends Component
     public ?string $email = null;
     public ?string $tax_registration_no = null;
     public string $currency_symbol = 'Rs.';
+    public bool $barcode_enabled = true;
 
     public $logo = null; // new upload, temporary
     public $receiptLogo = null; // new upload, temporary — black & white version for thermal receipts
@@ -38,6 +39,7 @@ class CompanySettingsForm extends Component
         $this->email = $this->settings->email;
         $this->tax_registration_no = $this->settings->tax_registration_no;
         $this->currency_symbol = $this->settings->currency_symbol;
+        $this->barcode_enabled = $this->settings->barcode_enabled ?? true;
     }
 
     public function save()
@@ -49,12 +51,13 @@ class CompanySettingsForm extends Component
             'email' => 'nullable|email|max:255',
             'tax_registration_no' => 'nullable|string|max:100',
             'currency_symbol' => 'required|string|max:10',
+            'barcode_enabled' => 'boolean',
             'logo' => 'nullable|image|max:2048',
             'receiptLogo' => 'nullable|image|max:2048',
         ]);
 
         $before = $this->settings->only([
-            'business_name', 'address', 'phone', 'email', 'tax_registration_no', 'currency_symbol',
+            'business_name', 'address', 'phone', 'email', 'tax_registration_no', 'currency_symbol', 'barcode_enabled',
         ]);
 
         if ($this->logo) {
@@ -77,7 +80,7 @@ class CompanySettingsForm extends Component
         $this->settings->update($validated);
 
         $after = collect($validated)->only([
-            'business_name', 'address', 'phone', 'email', 'tax_registration_no', 'currency_symbol',
+            'business_name', 'address', 'phone', 'email', 'tax_registration_no', 'currency_symbol', 'barcode_enabled',
         ])->toArray();
 
         $logoNote = '';

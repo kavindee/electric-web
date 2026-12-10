@@ -7,7 +7,7 @@
             if (!this.itemSearchLocal) return this.allItems.slice(0, 8);
             const q = this.itemSearchLocal.toLowerCase();
             return this.allItems.filter(i =>
-                i.name.toLowerCase().includes(q) || i.barcode.toLowerCase().includes(q)
+                i.name.toLowerCase().includes(q) || (i.barcode || '').toLowerCase().includes(q)
             ).slice(0, 8);
         },
         selectItem(item) {
@@ -120,7 +120,7 @@
                 x-model="itemSearchLocal"
                 @focus="itemDropdownOpen = true"
                 @keydown.enter.prevent="filteredItems.length === 1 ? selectItem(filteredItems[0]) : null"
-                placeholder="Scan or search barcode/name..."
+                placeholder="{{ \App\Models\CompanySettings::barcodesEnabled() ? 'Scan or search barcode/name...' : 'Search by item name...' }}"
                 class="w-full max-w-md rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm font-mono focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none"
                 autofocus
             >
@@ -139,7 +139,7 @@
                         class="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 flex justify-between items-center"
                     >
                         <span x-text="item.name"></span>
-                        <span class="font-mono text-xs text-gray-400" x-text="item.barcode"></span>
+                        @barcodes<span class="font-mono text-xs text-gray-400" x-text="item.barcode"></span>@endbarcodes
                     </button>
                 </template>
             </div>
@@ -162,7 +162,7 @@
                         <tr wire:key="line-{{ $itemId }}">
                             <td class="px-3 py-2 text-gray-900 dark:text-gray-100">
                                 {{ $line['name'] }}
-                                <span class="block text-xs font-mono text-gray-400">{{ $line['barcode'] }}</span>
+                                @barcodes<span class="block text-xs font-mono text-gray-400">{{ $line['barcode'] }}</span>@endbarcodes
                             </td>
                             <td class="px-3 py-2">
                                 <input type="number" min="1" wire:model.blur="lines.{{ $itemId }}.quantity" class="w-20 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">

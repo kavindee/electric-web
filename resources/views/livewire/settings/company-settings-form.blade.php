@@ -25,6 +25,20 @@
 
         <div class="border-t border-gray-200 dark:border-gray-700"></div>
 
+        {{-- Items --}}
+        <div class="p-6 space-y-3">
+            <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400">Items</h2>
+            <label class="flex items-start gap-3">
+                <input type="checkbox" wire:model="barcode_enabled" class="mt-0.5 rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+                <span>
+                    <span class="block text-sm font-medium">Enable barcodes</span>
+                    <span class="block text-sm text-gray-500 dark:text-gray-400">Turn off if the shop doesn't use barcodes. Items are then added and searched by name. Saved barcodes are kept.</span>
+                </span>
+            </label>
+        </div>
+
+        <div class="border-t border-gray-200 dark:border-gray-700"></div>
+
         {{-- Contact --}}
         <div class="p-6 space-y-5">
             <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400">Contact</h2>

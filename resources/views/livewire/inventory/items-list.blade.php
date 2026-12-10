@@ -52,13 +52,13 @@
             this.categorySearch = '';
             this.unitSearch = '';
             this.open = true;
-            this.$nextTick(() => this.$refs.barcodeInput.focus());
+            this.$nextTick(() => this.$refs.barcodeInput?.focus());
         },
         openEdit(item) {
             $wire.clearErrors();
             this.editingId = item.id;
             this.form = {
-                barcode: item.barcode,
+                barcode: item.barcode ?? '',
                 name: item.name,
                 item_category_id: item.item_category_id,
                 unit_id: item.unit_id,
@@ -166,7 +166,7 @@
         <input
             type="text"
             wire:model.live.debounce.300ms="search"
-            placeholder="Search or scan barcode..."
+            placeholder="{{ \App\Models\CompanySettings::barcodesEnabled() ? 'Search or scan barcode...' : 'Search by name...' }}"
             class="flex-1 max-w-sm rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none"
         >
 
@@ -193,7 +193,7 @@
         <table class="max-sm:whitespace-nowrap w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                 <tr>
-                    <th class="px-4 py-3 font-medium">Barcode</th>
+                    @barcodes<th class="px-4 py-3 font-medium">Barcode</th>@endbarcodes
                     <th class="px-4 py-3 font-medium">
                     <button type="button" wire:click="applySort('name')" class="flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200">
                         Name
@@ -235,7 +235,7 @@
             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                 @forelse ($items as $item)
                     <tr wire:key="item-{{ $item->id }}">
-                        <td class="px-4 py-3 font-mono text-xs text-gray-600 dark:text-gray-300">{{ $item->barcode }}</td>
+                        @barcodes<td class="px-4 py-3 font-mono text-xs text-gray-600 dark:text-gray-300">{{ $item->barcode }}</td>@endbarcodes
                         <td class="px-4 py-3 text-gray-900 dark:text-gray-100">{{ $item->name }}</td>
                         <td class="px-4 py-3 text-gray-500 dark:text-gray-400">{{ $item->category->name ?? '—' }}</td>
                         <td class="px-4 py-3 text-gray-500 dark:text-gray-400">{{ $item->unit->short_code ?? '—' }}</td>
@@ -353,8 +353,8 @@
 
             <div class="px-6 py-5 space-y-4">
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                    Upload an .xlsx file with Barcode, Name, Category, Unit, Cost Price, Selling Price, and Reorder Level columns.
-                    Rows with duplicate barcodes or unknown categories/units will be skipped and reported.
+                    Upload an .xlsx file with @barcodes Barcode, @endbarcodes Name, Category, Unit, Cost Price, Selling Price, and Reorder Level columns.
+                    Rows with duplicate @barcodes barcodes @else names @endbarcodes or unknown categories/units will be skipped and reported.
                 </p>
 
                 <button type="button" wire:click="downloadTemplate" class="text-brand-blue hover:underline text-sm font-medium">
@@ -446,6 +446,7 @@
             </div>
 
             <form @submit.prevent="submit()" class="px-6 py-5 space-y-5 max-h-[70vh] overflow-y-auto">
+                @barcodes
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Barcode</label>
                     <input
@@ -457,6 +458,7 @@
                     >
                     @error('barcode') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                 </div>
+                @endbarcodes
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Name</label>

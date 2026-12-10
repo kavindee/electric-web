@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Models\CompanySettings;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Blade;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -63,6 +64,8 @@ class AppServiceProvider extends ServiceProvider
             'customer_ledger_entry' => \App\Models\CustomerLedgerEntry::class,
             'expense_category' => \App\Models\ExpenseCategory::class,
         ]);
+
+        Blade::if('barcodes', fn () => CompanySettings::barcodesEnabled());
 
         View::composer(['components.layouts.app', 'components.layouts.guest', 'livewire.auth.login'], function ($view) {
             $view->with('companySettings', CompanySettings::first());

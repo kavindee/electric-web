@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory;
 
+use App\Models\CompanySettings;
 use App\Models\Item;
 use App\Models\ItemCategory;
 use App\Models\Unit;
@@ -101,21 +102,29 @@ class ItemsList extends Component
     {
         $this->authorize($editingId ? 'edit items' : 'create items');
 
-        $validated = Validator::make($data, [
-            'barcode' => [
-                'required', 'string', 'max:255',
-                Rule::unique('items', 'barcode')
-                    ->whereNull('deleted_at')
-                    ->ignore($editingId),
-            ],
+        $barcodes = CompanySettings::barcodesEnabled();
+
+        $rules = [
             'name' => 'required|string|max:255',
             'item_category_id' => 'required|exists:item_categories,id',
             'unit_id' => 'required|exists:units,id',
             'cost_price' => 'required|numeric|min:0',
             'selling_price' => 'required|numeric|min:0',
             'reorder_level' => 'required|integer|min:0',
-        ], [
-            'barcode.unique' => "The barcode '{$data['barcode']}' is already assigned to another item.",
+        ];
+
+        // With barcodes off the field is not validated or saved, so an existing barcode is kept.
+        if ($barcodes) {
+            $rules['barcode'] = [
+                'required', 'string', 'max:255',
+                Rule::unique('items', 'barcode')
+                    ->whereNull('deleted_at')
+                    ->ignore($editingId),
+            ];
+        }
+
+        $validated = Validator::make($data, $rules, [
+            'barcode.unique' => "The barcode '" . ($data['barcode'] ?? '') . "' is already assigned to another item.",
         ])->validate();
 
         if ($editingId) {
@@ -259,14 +268,14 @@ class ItemsList extends Component
         $originalBarcode = $item->barcode;
 
         $item->update([
-            'barcode' => "deleted-{$item->id}-{$originalBarcode}",
+            'barcode' => $originalBarcode ? "deleted-{$item->id}-{$originalBarcode}" : null,
         ]);
 
         $item->delete();
 
         app(ActivityLogService::class)->log(
             action: 'deleted',
-            description: "Deleted item '{$name}' (barcode {$originalBarcode})",
+            description: "Deleted item '{$name}'" . ($originalBarcode ? " (barcode {$originalBarcode})" : ''),
             subject: $item,
         );
 
@@ -317,6 +326,10 @@ class ItemsList extends Component
 
         $filename = 'items-export-' . now()->format('Y-m-d-His') . '.xlsx';
 
+        if (! CompanySettings::barcodesEnabled()) {
+            $sheet->removeColumn('A');
+        }
+
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);
             $writer->save('php://output');
@@ -352,6 +365,10 @@ class ItemsList extends Component
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
+        if (! CompanySettings::barcodesEnabled()) {
+            $sheet->removeColumn('A');
+        }
+
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);
             $writer->save('php://output');
@@ -372,8 +389,11 @@ class ItemsList extends Component
         $sheet = $spreadsheet->getActiveSheet();
         $rows = $sheet->toArray(null, true, true, false);
 
-        // Row 0 is the header — start from row 1
-        array_shift($rows);
+        // Row 0 is the header — start from row 1. Files made while barcodes are off
+        // have no Barcode column, so the header decides the layout.
+        $header = array_shift($rows);
+        $hasBarcodeColumn = strtolower(trim((string) ($header[0] ?? ''))) === 'barcode';
+        $barcodes = CompanySettings::barcodesEnabled();
 
         $categories = ItemCategory::pluck('id', 'name')
             ->mapWithKeys(fn ($id, $name) => [strtolower(trim($name)) => $id]);
@@ -385,6 +405,10 @@ class ItemsList extends Component
 
         foreach ($rows as $index => $row) {
             $rowNumber = $index + 2; // +2 because header is row 1, and $index is 0-based after shift
+
+            if (! $hasBarcodeColumn) {
+                array_unshift($row, null);
+            }
 
             [$barcode, $name, $categoryName, $unitName, $costPrice, $sellingPrice, $reorderLevel] = array_pad($row, 7, null);
 
@@ -398,8 +422,9 @@ class ItemsList extends Component
                 continue;
             }
 
-            if ($barcode === '' || $name === '' || $costPrice === null || $sellingPrice === null) {
-                $skipped[] = ['row' => $rowNumber, 'reason' => 'Missing required field (barcode, name, cost price, or selling price).'];
+            if (($barcodes && $barcode === '') || $name === '' || $costPrice === null || $sellingPrice === null) {
+                $required = $barcodes ? 'barcode, name' : 'name';
+                $skipped[] = ['row' => $rowNumber, 'reason' => "Missing required field ({$required}, cost price, or selling price)."];
                 continue;
             }
 
@@ -415,7 +440,13 @@ class ItemsList extends Component
                 continue;
             }
 
-            $barcodeExists = Item::where('barcode', $barcode)->whereNull('deleted_at')->exists();
+            // Without barcodes, the name is what tells items apart.
+            if ($barcode === '' && Item::whereRaw('LOWER(name) = ?', [strtolower($name)])->exists()) {
+                $skipped[] = ['row' => $rowNumber, 'reason' => "Item '{$name}' already exists."];
+                continue;
+            }
+
+            $barcodeExists = $barcode !== '' && Item::where('barcode', $barcode)->whereNull('deleted_at')->exists();
             if ($barcodeExists) {
                 $skipped[] = ['row' => $rowNumber, 'reason' => "Barcode '{$barcode}' already exists."];
                 continue;
@@ -427,7 +458,7 @@ class ItemsList extends Component
             }
 
             $item = Item::create([
-                'barcode' => $barcode,
+                'barcode' => $barcode !== '' ? $barcode : null,
                 'name' => $name,
                 'item_category_id' => $categoryId,
                 'unit_id' => $unitId,

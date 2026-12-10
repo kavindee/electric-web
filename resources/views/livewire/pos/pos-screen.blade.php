@@ -21,7 +21,7 @@
                         wire:keydown.enter="addFirstMatch"
                         @focus="itemSearchOpen = true"
                         @input="itemSearchOpen = true"
-                        placeholder="Scan or search barcode/name..."
+                        placeholder="{{ \App\Models\CompanySettings::barcodesEnabled() ? 'Scan or search barcode/name...' : 'Search by item name...' }}"
                         class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-4 py-3 text-base font-mono focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none"
                         autofocus
                     >
@@ -30,7 +30,7 @@
                             <button type="button" wire:click="addItem({{ $result->id }})" @click="itemSearchOpen = false" class="w-full text-left px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 border-b border-gray-50 dark:border-gray-700/50 last:border-b-0">
                                 <div class="flex justify-between items-start">
                                     <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ $result->name }}</span>
-                                    <span class="font-mono text-xs text-gray-400 shrink-0 ml-2">{{ $result->barcode }}</span>
+                                    @barcodes<span class="font-mono text-xs text-gray-400 shrink-0 ml-2">{{ $result->barcode }}</span>@endbarcodes
                                 </div>
                                 <div class="flex justify-between items-center mt-1">
                                     <span class="text-xs text-gray-500 dark:text-gray-400">
@@ -74,7 +74,7 @@
                             <tr wire:key="cart-{{ $itemId }}">
                                 <td class="px-3 py-2 text-gray-900 dark:text-gray-100">
                                     {{ $line['name'] }}
-                                    <span class="block text-xs font-mono text-gray-400">{{ $line['barcode'] }}</span>
+                                    @barcodes<span class="block text-xs font-mono text-gray-400">{{ $line['barcode'] }}</span>@endbarcodes
                                 </td>
                                 <td class="px-3 py-2">
                                     <input type="number" min="1" max="{{ $line['max_stock'] }}" wire:model.blur="cart.{{ $itemId }}.quantity" class="w-16 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">

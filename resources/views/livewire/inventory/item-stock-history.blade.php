@@ -4,7 +4,7 @@
             <a href="{{ route('inventory.items') }}" class="text-sm text-brand-blue hover:underline mb-1 inline-block">← Back to Items</a>
             <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Stock History — {{ $item->name }}</h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                Barcode: <span class="font-mono">{{ $item->barcode }}</span> · Current stock: <span class="font-medium text-gray-700 dark:text-gray-300">{{ $item->current_stock }}</span>
+                @barcodes Barcode: <span class="font-mono">{{ $item->barcode }}</span> · @endbarcodes Current stock: <span class="font-medium text-gray-700 dark:text-gray-300">{{ $item->current_stock }}</span>
             </p>
         </div>
     </div>
