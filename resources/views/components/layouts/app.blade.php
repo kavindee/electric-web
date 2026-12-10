@@ -8,8 +8,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 </head>
-<body class="h-dvh overflow-hidden bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
-    <div class="flex h-dvh overflow-hidden" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
+<body class="overflow-hidden bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <div class="fixed inset-0 flex overflow-hidden print:static" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
         {{-- Backdrop behind the mobile drawer --}}
         <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-gray-900/50 lg:hidden" style="display: none;"></div>
 
