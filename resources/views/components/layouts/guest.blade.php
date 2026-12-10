@@ -22,7 +22,7 @@
             loop
             playsinline
             poster="{{ asset('images/login-bg-poster.jpeg') }}">
-            <source src="{{ asset('videos/login-bg.mp4') }}" type="video/mp4">
+            <source src="{{ asset('videos/login-bgnew.mp4') }}" type="video/mp4">
         </video>
 
         {{-- Dark overlay for contrast --}}
