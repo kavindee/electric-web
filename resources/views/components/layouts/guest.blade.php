@@ -21,7 +21,7 @@
             muted
             loop
             playsinline
-            poster="{{ asset('images/login-bg-poster.png') }}">
+            poster="{{ asset('images/login-bg-poster.jpeg') }}">
             <source src="{{ asset('videos/login-bg.mp4') }}" type="video/mp4">
         </video>
 
