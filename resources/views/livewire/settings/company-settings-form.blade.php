@@ -150,4 +150,6 @@
             </button>
         </div>
     </form>
+
+    <livewire:settings.reset-data />
 </div>
