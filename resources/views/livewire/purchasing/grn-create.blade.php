@@ -34,8 +34,8 @@
     <a href="{{ route('purchasing.grn.index') }}" class="text-sm text-brand-blue hover:underline mb-1 inline-block">← Back to GRN List</a>
     <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-6">New Goods Received Note</h1>
 
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-6">
-        <div class="grid grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-6 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {{-- Supplier combobox --}}
             <div class="relative" @click.outside="supplierDropdownOpen = false">
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Supplier</label>
@@ -84,7 +84,7 @@
         </div>
 
         @if ($paymentStatus !== 'credit')
-            <div class="mt-4 max-w-xs">
+            <div class="mt-4 sm:max-w-xs">
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Paid From</label>
                 <select wire:model="accountId" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none">
                     <option value="">Select account</option>
@@ -97,7 +97,7 @@
         @endif
 
         @if ($paymentStatus === 'partial')
-            <div class="mt-4 max-w-xs">
+            <div class="mt-4 sm:max-w-xs">
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Amount Paid Now</label>
                 <input type="number" step="0.01" min="0" wire:model="paidAmount" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none" placeholder="0.00">
                 @error('paid_amount') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
@@ -110,7 +110,7 @@
         </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-6">
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-6 mb-6">
         <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Items</h2>
 
         <div class="relative mb-4" @click.outside="itemDropdownOpen = false">
@@ -146,9 +146,10 @@
         </div>
         @error('lines') <p class="text-red-500 text-xs mb-3">{{ $message }}</p> @enderror
 
-        <div class="overflow-x-auto print:overflow-visible">
-            <table class="max-sm:whitespace-nowrap w-full text-sm">
-                <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
+        {{-- Below sm each line is shown as a card; from sm up it is a normal table. --}}
+        <div class="sm:overflow-x-auto print:overflow-visible">
+            <table class="w-full text-sm max-sm:block">
+                <thead class="max-sm:hidden bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                     <tr>
                         <th class="px-3 py-2 font-medium">Item</th>
                         <th class="px-3 py-2 font-medium w-28">Qty</th>
@@ -157,26 +158,31 @@
                         <th class="px-3 py-2 w-10"></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                <tbody class="max-sm:block divide-y divide-gray-100 dark:divide-gray-700">
                     @forelse ($lines as $itemId => $line)
-                        <tr wire:key="line-{{ $itemId }}">
-                            <td class="px-3 py-2 text-gray-900 dark:text-gray-100">
+                        <tr wire:key="line-{{ $itemId }}" class="max-sm:relative max-sm:grid max-sm:grid-cols-2 max-sm:gap-3 max-sm:py-3">
+                            <td class="px-3 py-2 text-gray-900 dark:text-gray-100 max-sm:col-span-2 max-sm:p-0 max-sm:pr-10 max-sm:font-medium">
                                 {{ $line['name'] }}
                                 @barcodes<span class="block text-xs font-mono text-gray-400">{{ $line['barcode'] }}</span>@endbarcodes
                             </td>
-                            <td class="px-3 py-2">
-                                <input type="number" min="1" wire:model.blur="lines.{{ $itemId }}.quantity" class="w-20 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
+                            <td class="px-3 py-2 max-sm:p-0">
+                                <span class="sm:hidden block text-xs text-gray-500 dark:text-gray-400 mb-1">Qty</span>
+                                <input type="number" min="1" wire:model.blur="lines.{{ $itemId }}.quantity" class="max-sm:w-full w-20 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
                             </td>
-                            <td class="px-3 py-2">
-                                <input type="number" step="0.01" min="0" wire:model.blur="lines.{{ $itemId }}.cost_price" class="w-24 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
+                            <td class="px-3 py-2 max-sm:p-0">
+                                <span class="sm:hidden block text-xs text-gray-500 dark:text-gray-400 mb-1">Cost Price</span>
+                                <input type="number" step="0.01" min="0" wire:model.blur="lines.{{ $itemId }}.cost_price" class="max-sm:w-full w-24 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
                             </td>
-                            <td class="px-3 py-2 text-right text-gray-900 dark:text-gray-100">{{ number_format($line['quantity'] * $line['cost_price'], 2) }}</td>
-                            <td class="px-3 py-2">
-                                <button type="button" wire:click="removeLine({{ $itemId }})" class="text-gray-400 hover:text-red-600">×</button>
+                            <td class="px-3 py-2 text-right text-gray-900 dark:text-gray-100 max-sm:col-span-2 max-sm:flex max-sm:justify-between max-sm:p-0">
+                                <span class="sm:hidden text-gray-500 dark:text-gray-400">Line Total</span>
+                                <span>{{ number_format($line['quantity'] * $line['cost_price'], 2) }}</span>
+                            </td>
+                            <td class="px-3 py-2 max-sm:absolute max-sm:right-0 max-sm:top-1 max-sm:p-0">
+                                <button type="button" wire:click="removeLine({{ $itemId }})" aria-label="Remove item" class="text-gray-400 hover:text-red-600 max-sm:px-3 max-sm:py-1 max-sm:text-2xl">×</button>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-3 py-6 text-center text-gray-400">No items added yet.</td></tr>
+                        <tr class="max-sm:block"><td colspan="5" class="max-sm:block px-3 py-6 text-center text-gray-400">No items added yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>
