@@ -435,7 +435,7 @@
     <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center px-4">
         <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm" @click="close()"></div>
 
-        <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden" @click.stop>
+        <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
             <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100" x-text="editingId ? 'Edit Item' : 'Add Item'"></h2>
                 <button type="button" @click="close()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
@@ -479,6 +479,8 @@
                             type="text"
                             x-model="categorySearch"
                             @focus="categoryDropdownOpen = true; categorySearch = ''"
+                            @click="categoryDropdownOpen = true"
+                            @keydown.tab="categoryDropdownOpen = false"
                             :placeholder="selectedCategoryName || 'Select category'"
                             class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none transition"
                             autocomplete="off"
@@ -511,6 +513,8 @@
                             type="text"
                             x-model="unitSearch"
                             @focus="unitDropdownOpen = true; unitSearch = ''"
+                            @click="unitDropdownOpen = true"
+                            @keydown.tab="unitDropdownOpen = false"
                             :placeholder="selectedUnitName || 'Select unit'"
                             class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none transition"
                             autocomplete="off"
