@@ -14,3 +14,31 @@
     --color-brand-blue: #1E5FD9;
     --color-brand-orange: #F7941E;
 }
+
+/* Phones: keep the first column of side-scrolling tables in place.
+   [colspan] is excluded so "no records" rows are not pinned. */
+@media (max-width: 639.98px) {
+    .overflow-x-auto > table :is(th, td):first-child:not([colspan]) {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 7.5rem;
+        white-space: normal;
+        background-color: var(--color-white);
+        box-shadow: 1px 0 0 var(--color-gray-200);
+    }
+
+    .overflow-x-auto > table thead :is(th, td):first-child {
+        background-color: var(--color-gray-50);
+    }
+
+    .dark .overflow-x-auto > table :is(th, td):first-child:not([colspan]) {
+        background-color: var(--color-gray-800);
+        box-shadow: 1px 0 0 var(--color-gray-700);
+    }
+
+    .dark .overflow-x-auto > table thead :is(th, td):first-child {
+        /* The header row is half-transparent gray-900 over gray-800; this is the same colour, solid. */
+        background-color: color-mix(in srgb, var(--color-gray-900) 50%, var(--color-gray-800));
+    }
+}
