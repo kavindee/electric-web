@@ -146,39 +146,41 @@
         </div>
         @error('lines') <p class="text-red-500 text-xs mb-3">{{ $message }}</p> @enderror
 
-        <table class="w-full text-sm">
-            <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
-                <tr>
-                    <th class="px-3 py-2 font-medium">Item</th>
-                    <th class="px-3 py-2 font-medium w-28">Qty</th>
-                    <th class="px-3 py-2 font-medium w-32">Cost Price</th>
-                    <th class="px-3 py-2 font-medium text-right w-32">Line Total</th>
-                    <th class="px-3 py-2 w-10"></th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                @forelse ($lines as $itemId => $line)
-                    <tr wire:key="line-{{ $itemId }}">
-                        <td class="px-3 py-2 text-gray-900 dark:text-gray-100">
-                            {{ $line['name'] }}
-                            <span class="block text-xs font-mono text-gray-400">{{ $line['barcode'] }}</span>
-                        </td>
-                        <td class="px-3 py-2">
-                            <input type="number" min="1" wire:model.blur="lines.{{ $itemId }}.quantity" class="w-20 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
-                        </td>
-                        <td class="px-3 py-2">
-                            <input type="number" step="0.01" min="0" wire:model.blur="lines.{{ $itemId }}.cost_price" class="w-24 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
-                        </td>
-                        <td class="px-3 py-2 text-right text-gray-900 dark:text-gray-100">{{ number_format($line['quantity'] * $line['cost_price'], 2) }}</td>
-                        <td class="px-3 py-2">
-                            <button type="button" wire:click="removeLine({{ $itemId }})" class="text-gray-400 hover:text-red-600">×</button>
-                        </td>
+        <div class="overflow-x-auto print:overflow-visible">
+            <table class="max-sm:whitespace-nowrap w-full text-sm">
+                <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
+                    <tr>
+                        <th class="px-3 py-2 font-medium">Item</th>
+                        <th class="px-3 py-2 font-medium w-28">Qty</th>
+                        <th class="px-3 py-2 font-medium w-32">Cost Price</th>
+                        <th class="px-3 py-2 font-medium text-right w-32">Line Total</th>
+                        <th class="px-3 py-2 w-10"></th>
                     </tr>
-                @empty
-                    <tr><td colspan="5" class="px-3 py-6 text-center text-gray-400">No items added yet.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    @forelse ($lines as $itemId => $line)
+                        <tr wire:key="line-{{ $itemId }}">
+                            <td class="px-3 py-2 text-gray-900 dark:text-gray-100">
+                                {{ $line['name'] }}
+                                <span class="block text-xs font-mono text-gray-400">{{ $line['barcode'] }}</span>
+                            </td>
+                            <td class="px-3 py-2">
+                                <input type="number" min="1" wire:model.blur="lines.{{ $itemId }}.quantity" class="w-20 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
+                            </td>
+                            <td class="px-3 py-2">
+                                <input type="number" step="0.01" min="0" wire:model.blur="lines.{{ $itemId }}.cost_price" class="w-24 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
+                            </td>
+                            <td class="px-3 py-2 text-right text-gray-900 dark:text-gray-100">{{ number_format($line['quantity'] * $line['cost_price'], 2) }}</td>
+                            <td class="px-3 py-2">
+                                <button type="button" wire:click="removeLine({{ $itemId }})" class="text-gray-400 hover:text-red-600">×</button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="px-3 py-6 text-center text-gray-400">No items added yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
         <div class="flex justify-end mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
             <div class="text-right">

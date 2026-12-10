@@ -18,17 +18,19 @@
 
                 <p class="text-sm text-gray-600 dark:text-gray-300 mb-3"><span class="font-medium">Reason:</span> {{ $return->reason }}</p>
 
-                <table class="w-full text-sm mb-4">
-                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                        @foreach ($return->items as $ri)
-                            <tr>
-                                <td class="py-1.5 text-gray-700 dark:text-gray-300">{{ $ri->saleItem->item->name ?? '—' }}</td>
-                                <td class="py-1.5 text-right text-gray-500 dark:text-gray-400">Qty: {{ $ri->quantity_returned }}</td>
-                                <td class="py-1.5 text-right text-gray-500 dark:text-gray-400">{{ number_format($ri->refund_amount, 2) }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto print:overflow-visible">
+                    <table class="max-sm:whitespace-nowrap w-full text-sm mb-4">
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                            @foreach ($return->items as $ri)
+                                <tr>
+                                    <td class="py-1.5 text-gray-700 dark:text-gray-300">{{ $ri->saleItem->item->name ?? '—' }}</td>
+                                    <td class="py-1.5 text-right text-gray-500 dark:text-gray-400">Qty: {{ $ri->quantity_returned }}</td>
+                                    <td class="py-1.5 text-right text-gray-500 dark:text-gray-400">{{ number_format($ri->refund_amount, 2) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
 
                 <div class="flex items-center gap-3 pt-3 border-t border-gray-100 dark:border-gray-700">
                     <button type="button" @click="approvingId = approvingId === {{ $return->id }} ? null : {{ $return->id }}; refundMethod = '{{ $return->sale->customer_id ? 'customer_credit' : 'original_method' }}'"

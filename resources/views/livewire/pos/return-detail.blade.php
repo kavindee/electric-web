@@ -1,7 +1,7 @@
 <div>
     <a href="{{ route('pos.sales.show', $return->pos_sale_id) }}" class="text-sm text-brand-blue hover:underline mb-1 inline-block">← Back to Sale</a>
 
-    <div class="flex items-start justify-between mb-6">
+    <div class="flex-wrap gap-3 flex items-start justify-between mb-6">
         <div>
             <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">{{ $return->return_no }}</h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
@@ -51,8 +51,8 @@
     @endif
 
     <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Items Returned</h2>
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <table class="w-full text-sm">
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
+        <table class="max-sm:whitespace-nowrap w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                 <tr>
                     <th class="px-4 py-3 font-medium">Item</th>

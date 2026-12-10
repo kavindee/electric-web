@@ -32,8 +32,8 @@
         </div>
 
         @if ($account_id && $fromDate && $toDate)
-            <div class="mb-5 border border-gray-100 dark:border-gray-700 rounded-lg overflow-hidden">
-                <table class="w-full text-sm">
+            <div class="mb-5 border border-gray-100 dark:border-gray-700 rounded-lg overflow-x-auto">
+                <table class="max-sm:whitespace-nowrap w-full text-sm">
                     <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                         <tr>
                             <th class="px-4 py-2 font-medium">Date</th>

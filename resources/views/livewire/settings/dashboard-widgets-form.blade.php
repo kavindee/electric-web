@@ -1,5 +1,5 @@
 <div>
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex-wrap gap-3 flex items-center justify-between mb-6">
         <div>
             <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Dashboard Layout</h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -19,7 +19,7 @@
     </div>
 
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
-        <table class="w-full text-sm">
+        <table class="max-sm:whitespace-nowrap w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                 <tr>
                     <th class="px-4 py-3 font-medium sticky left-0 bg-gray-50 dark:bg-gray-900/50">Widget</th>

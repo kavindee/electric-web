@@ -131,9 +131,9 @@
     @adjustment-saved.window="closeAdjust()"
     @import-finished.window="importOpen = false; importResultsOpen = true"
 >
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex-wrap gap-3 flex items-center justify-between mb-6">
         <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Items</h1>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
             @can('import items')
                 <button
                     type="button"
@@ -189,8 +189,8 @@
         </label>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <table class="w-full text-sm">
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
+        <table class="max-sm:whitespace-nowrap w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                 <tr>
                     <th class="px-4 py-3 font-medium">Barcode</th>

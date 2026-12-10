@@ -1,5 +1,5 @@
 <div>
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex-wrap gap-3 flex items-center justify-between mb-6">
         <div>
             <a href="{{ route('inventory.items') }}" class="text-sm text-brand-blue hover:underline mb-1 inline-block">← Back to Items</a>
             <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Stock History — {{ $item->name }}</h1>
@@ -9,8 +9,8 @@
         </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <table class="w-full text-sm">
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
+        <table class="max-sm:whitespace-nowrap w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                 <tr>
                     <th class="px-4 py-3 font-medium">Date</th>

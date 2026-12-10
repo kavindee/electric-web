@@ -57,8 +57,8 @@
             </div>
             @error('cart') <p class="text-red-500 text-sm mb-3">{{ $message }}</p> @enderror
 
-            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden mb-4">
-                <table class="w-full text-sm">
+            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto mb-4">
+                <table class="max-sm:whitespace-nowrap w-full text-sm">
                     <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                         <tr>
                             <th class="px-3 py-2 font-medium">Item</th>

@@ -52,7 +52,7 @@
 >
     <a href="{{ route('customers.index') }}" class="text-sm text-brand-blue hover:underline mb-1 inline-block">← Back to Customers</a>
 
-    <div class="flex items-start justify-between mb-6">
+    <div class="flex-wrap gap-3 flex items-start justify-between mb-6">
         <div>
             <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">{{ $customer->name }}</h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ $customer->phone ?: '—' }}</p>
@@ -60,7 +60,7 @@
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ $customer->address }}</p>
             @endif
         </div>
-        <div class="flex gap-3">
+        <div class="flex gap-3 flex-wrap">
             <a href="{{ route('customers.statement', $customer) }}" target="_blank" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
                 Print Statement
             </a>
@@ -93,8 +93,8 @@
     @endif
 
     <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Ledger History</h2>
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden mb-6">
-        <table class="w-full text-sm">
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto mb-6">
+        <table class="max-sm:whitespace-nowrap w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                 <tr>
                     <th class="px-4 py-3 font-medium">Date</th>
@@ -130,8 +130,8 @@
     <div class="mb-6">{{ $ledgerEntries->links() }}</div>
 
     <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Purchase History</h2>
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden mb-6">
-        <table class="w-full text-sm">
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto mb-6">
+        <table class="max-sm:whitespace-nowrap w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                 <tr>
                     <th class="px-4 py-3 font-medium">Invoice</th>

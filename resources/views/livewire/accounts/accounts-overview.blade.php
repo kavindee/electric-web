@@ -1,5 +1,5 @@
 <div>
-    <div class="mb-6 flex items-center justify-between">
+    <div class="flex-wrap gap-3 mb-6 flex items-center justify-between">
         <div>
             <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Accounts Overview</h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Current balances across Cash, Bank, Card, and Koko.</p>
@@ -80,8 +80,8 @@
             </select>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-            <table class="w-full text-sm">
+        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
+            <table class="max-sm:whitespace-nowrap w-full text-sm">
                 <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                     <tr>
                         <th class="px-4 py-3 font-medium">Date</th>

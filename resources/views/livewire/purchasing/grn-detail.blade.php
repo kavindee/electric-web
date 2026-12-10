@@ -1,11 +1,11 @@
 <div>
-    <div class="flex items-center justify-between mb-6 print:hidden">
+    <div class="flex-wrap gap-3 flex items-center justify-between mb-6 print:hidden">
         <a href="{{ route('purchasing.grn.index') }}" class="text-sm text-brand-blue hover:underline">← Back to GRN List</a>
         <a href="{{ route('purchasing.grn.pdf', $grn) }}" target="_blank" class="px-4 py-2 bg-brand-blue text-white text-sm font-medium rounded-lg hover:bg-brand-blue/90">Print PDF</a>
     </div>
 
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-        <div class="flex justify-between items-start mb-6">
+        <div class="flex-wrap gap-3 flex justify-between items-start mb-6">
             <div>
                 <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">{{ $grn->grn_no }}</h1>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $grn->received_date->format('d M Y') }}</p>
@@ -28,26 +28,28 @@
             <div><p class="text-gray-500 dark:text-gray-400">Note</p><p class="font-medium text-gray-900 dark:text-gray-100">{{ $grn->note ?: '—' }}</p></div>
         </div>
 
-        <table class="w-full text-sm mb-6">
-            <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
-                <tr>
-                    <th class="px-3 py-2 font-medium">Item</th>
-                    <th class="px-3 py-2 font-medium text-right">Qty</th>
-                    <th class="px-3 py-2 font-medium text-right">Cost Price</th>
-                    <th class="px-3 py-2 font-medium text-right">Line Total</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                @foreach ($grn->items as $line)
+        <div class="overflow-x-auto print:overflow-visible">
+            <table class="max-sm:whitespace-nowrap w-full text-sm mb-6">
+                <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                     <tr>
-                        <td class="px-3 py-2 text-gray-900 dark:text-gray-100">{{ $line->item->name ?? '—' }}</td>
-                        <td class="px-3 py-2 text-right">{{ $line->quantity }}</td>
-                        <td class="px-3 py-2 text-right">{{ number_format($line->cost_price, 2) }}</td>
-                        <td class="px-3 py-2 text-right">{{ number_format($line->line_total, 2) }}</td>
+                        <th class="px-3 py-2 font-medium">Item</th>
+                        <th class="px-3 py-2 font-medium text-right">Qty</th>
+                        <th class="px-3 py-2 font-medium text-right">Cost Price</th>
+                        <th class="px-3 py-2 font-medium text-right">Line Total</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                    @foreach ($grn->items as $line)
+                        <tr>
+                            <td class="px-3 py-2 text-gray-900 dark:text-gray-100">{{ $line->item->name ?? '—' }}</td>
+                            <td class="px-3 py-2 text-right">{{ $line->quantity }}</td>
+                            <td class="px-3 py-2 text-right">{{ number_format($line->cost_price, 2) }}</td>
+                            <td class="px-3 py-2 text-right">{{ number_format($line->line_total, 2) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
         <div class="flex justify-end mb-6">
             <div class="w-64 space-y-1 text-sm">
@@ -73,24 +75,26 @@
         @if ($grn->paymentAllocations->isNotEmpty())
             <div>
                 <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Payments Applied to This GRN</h2>
-                <table class="w-full text-sm">
-                    <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
-                        <tr>
-                            <th class="px-3 py-2 font-medium">Date</th>
-                            <th class="px-3 py-2 font-medium text-right">Amount Applied</th>
-                            <th class="px-3 py-2 font-medium">Note</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                        @foreach ($grn->paymentAllocations as $allocation)
+                <div class="overflow-x-auto print:overflow-visible">
+                    <table class="max-sm:whitespace-nowrap w-full text-sm">
+                        <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                             <tr>
-                                <td class="px-3 py-2 text-gray-500 dark:text-gray-400">{{ $allocation->ledgerEntry->created_at->format('d M Y, h:i A') }}</td>
-                                <td class="px-3 py-2 text-right text-green-600 dark:text-green-400">{{ number_format($allocation->amount, 2) }}</td>
-                                <td class="px-3 py-2 text-gray-500 dark:text-gray-400">{{ $allocation->ledgerEntry->note ?: '—' }}</td>
+                                <th class="px-3 py-2 font-medium">Date</th>
+                                <th class="px-3 py-2 font-medium text-right">Amount Applied</th>
+                                <th class="px-3 py-2 font-medium">Note</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                            @foreach ($grn->paymentAllocations as $allocation)
+                                <tr>
+                                    <td class="px-3 py-2 text-gray-500 dark:text-gray-400">{{ $allocation->ledgerEntry->created_at->format('d M Y, h:i A') }}</td>
+                                    <td class="px-3 py-2 text-right text-green-600 dark:text-green-400">{{ number_format($allocation->amount, 2) }}</td>
+                                    <td class="px-3 py-2 text-gray-500 dark:text-gray-400">{{ $allocation->ledgerEntry->note ?: '—' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endif
     </div>

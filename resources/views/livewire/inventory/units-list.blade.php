@@ -56,9 +56,9 @@
     @unit-saved.window="close(); closeDeleteConfirm()"
     @import-finished.window="importOpen = false; importResultsOpen = true"
 >
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex-wrap gap-3 flex items-center justify-between mb-6">
         <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">Units</h1>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
             @can('import units')
                 <button type="button" @click="importOpen = true" class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                     Import
@@ -79,8 +79,8 @@
         </div>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <table class="w-full text-sm">
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
+        <table class="max-sm:whitespace-nowrap w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                 <tr>
                     <th class="px-4 py-3 font-medium">

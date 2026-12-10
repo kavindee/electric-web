@@ -1,7 +1,7 @@
 <div>
     <a href="{{ route('accounts.index') }}" class="text-sm text-brand-blue hover:underline mb-1 inline-block">← Back to Accounts</a>
 
-    <div class="flex items-start justify-between mb-6">
+    <div class="flex-wrap gap-3 flex items-start justify-between mb-6">
         <div>
             <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100">{{ $account->name }}</h1>
         </div>
@@ -54,8 +54,8 @@
             class="rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 text-sm px-3 py-2 focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none">
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden mb-6">
-        <table class="w-full text-sm">
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto mb-6">
+        <table class="max-sm:whitespace-nowrap w-full text-sm">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-left text-gray-500 dark:text-gray-400">
                 <tr>
                     <th class="px-4 py-3 font-medium">Date</th>
