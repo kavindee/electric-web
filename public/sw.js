@@ -7,9 +7,9 @@
 //
 // Change CACHE_VERSION whenever offline.html or the icons change.
 
-const CACHE_VERSION = 'electro-pos-v1';
+const CACHE_VERSION = 'electro-pos-v2';
 const OFFLINE_URL = '/offline.html';
-const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png'];
+const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png?v=2'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title>Receipt {{ $sale->invoice_no }}</title>
-    <link rel="icon" type="image/png" href="/icons/favicon-64.png">
+    <link rel="icon" type="image/png" href="/icons/favicon-64.png?v=2">
     <style>
         @page {
             size: 80mm auto;
