@@ -65,12 +65,12 @@
         allCategories: @js($categories->map(fn($c) => ['id' => $c->id, 'name' => $c->name])),
         allUnits: @js($units->map(fn($u) => ['id' => $u->id, 'name' => $u->name, 'short_code' => $u->short_code])),
         get filteredCategories() {
-            if (!this.categorySearch) return this.allCategories;
+            if (!this.categorySearch || this.categorySearch === this.selectedCategoryName) return this.allCategories;
             const q = this.categorySearch.toLowerCase();
             return this.allCategories.filter(c => c.name.toLowerCase().includes(q));
         },
         get filteredUnits() {
-            if (!this.unitSearch) return this.allUnits;
+            if (!this.unitSearch || this.unitSearch === this.selectedUnitName) return this.allUnits;
             const q = this.unitSearch.toLowerCase();
             return this.allUnits.filter(u => u.name.toLowerCase().includes(q) || u.short_code.toLowerCase().includes(q));
         },
@@ -93,6 +93,54 @@
             this.cleared.unit_id = true;
             this.unitSearch = `${unit.name} (${unit.short_code})`;
             this.unitDropdownOpen = false;
+        },
+        categoryIndex: 0,
+        unitIndex: 0,
+        scrollToActive(list) {
+            this.$nextTick(() => list.querySelector('[data-active=true]')?.scrollIntoView({ block: 'nearest' }));
+        },
+        moveCategory(step) {
+            if (!this.categoryDropdownOpen) return this.categoryDropdownOpen = true;
+            const last = this.filteredCategories.length - 1;
+            this.categoryIndex = Math.max(0, Math.min(last, this.categoryIndex + step));
+            this.scrollToActive(this.$refs.categoryList);
+        },
+        enterCategory() {
+            const match = this.categoryDropdownOpen ? this.filteredCategories[this.categoryIndex] : null;
+            if (match) return this.selectCategory(match);
+            // Nothing matches what was typed: offer to add it (if allowed).
+            if (this.categorySearch && !this.filteredCategories.length && this.$refs.newCategoryInput) this.startCategory();
+        },
+        tabCategory() {
+            const typed = this.categorySearch && this.categorySearch !== this.selectedCategoryName;
+            const match = this.filteredCategories[this.categoryIndex];
+            if (typed && match) this.selectCategory(match);
+            this.closeCategory();
+        },
+        closeCategory() {
+            this.categoryDropdownOpen = false;
+            this.categorySearch = this.selectedCategoryName;
+        },
+        moveUnit(step) {
+            if (!this.unitDropdownOpen) return this.unitDropdownOpen = true;
+            const last = this.filteredUnits.length - 1;
+            this.unitIndex = Math.max(0, Math.min(last, this.unitIndex + step));
+            this.scrollToActive(this.$refs.unitList);
+        },
+        enterUnit() {
+            const match = this.unitDropdownOpen ? this.filteredUnits[this.unitIndex] : null;
+            if (match) return this.selectUnit(match);
+            if (this.unitSearch && !this.filteredUnits.length && this.$refs.newUnitInput) this.startUnit();
+        },
+        tabUnit() {
+            const typed = this.unitSearch && this.unitSearch !== this.selectedUnitName;
+            const match = this.filteredUnits[this.unitIndex];
+            if (typed && match) this.selectUnit(match);
+            this.closeUnit();
+        },
+        closeUnit() {
+            this.unitDropdownOpen = false;
+            this.unitSearch = this.selectedUnitName;
         },
         adjustOpen: false,
         adjustItem: null,
@@ -543,32 +591,40 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {{-- Category combobox --}}
-                    <div class="relative" @click.outside="categoryDropdownOpen = false">
+                    <div class="relative" @click.outside="closeCategory()">
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Category</label>
                         <input
                             type="text"
                             x-model="categorySearch"
-                            @focus="categoryDropdownOpen = true; categorySearch = ''"
+                            @focus="categoryDropdownOpen = true; categorySearch = ''; categoryIndex = 0"
                             @click="categoryDropdownOpen = true"
-                            @keydown.tab="categoryDropdownOpen = false"
+                            @input="categoryDropdownOpen = true; categoryIndex = 0"
+                            @keydown.arrow-down.prevent="moveCategory(1)"
+                            @keydown.arrow-up.prevent="moveCategory(-1)"
+                            @keydown.enter.prevent="enterCategory()"
+                            @keydown.escape.prevent.stop="closeCategory()"
+                            @keydown.tab="tabCategory()"
                             :placeholder="selectedCategoryName || 'Select category'"
                             class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none transition"
                             autocomplete="off"
                         >
                         <div
                             x-show="categoryDropdownOpen"
+                            x-ref="categoryList"
                             x-cloak
                             class="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg"
                         >
                             <template x-if="filteredCategories.length === 0">
                                 <div class="px-3.5 py-2.5 text-sm text-gray-400">No matches.</div>
                             </template>
-                            <template x-for="cat in filteredCategories" :key="cat.id">
+                            <template x-for="(cat, index) in filteredCategories" :key="cat.id">
                                 <button
                                     type="button"
                                     @click="selectCategory(cat)"
+                                    @mouseenter="categoryIndex = index"
+                                    :data-active="index === categoryIndex"
                                     class="w-full text-left px-3.5 py-2.5 text-sm hover:bg-brand-blue/10 dark:hover:bg-brand-blue/20 transition"
-                                    :class="form.item_category_id == cat.id ? 'bg-brand-blue/5 text-brand-blue font-medium' : 'text-gray-700 dark:text-gray-200'"
+                                    :class="[form.item_category_id == cat.id ? 'text-brand-blue font-medium' : 'text-gray-700 dark:text-gray-200', index === categoryIndex ? 'bg-brand-blue/10 dark:bg-brand-blue/20' : '']"
                                     x-text="cat.name"
                                 ></button>
                             </template>
@@ -590,32 +646,40 @@
                     </div>
 
                     {{-- Unit combobox --}}
-                    <div class="relative" @click.outside="unitDropdownOpen = false">
+                    <div class="relative" @click.outside="closeUnit()">
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Unit</label>
                         <input
                             type="text"
                             x-model="unitSearch"
-                            @focus="unitDropdownOpen = true; unitSearch = ''"
+                            @focus="unitDropdownOpen = true; unitSearch = ''; unitIndex = 0"
                             @click="unitDropdownOpen = true"
-                            @keydown.tab="unitDropdownOpen = false"
+                            @input="unitDropdownOpen = true; unitIndex = 0"
+                            @keydown.arrow-down.prevent="moveUnit(1)"
+                            @keydown.arrow-up.prevent="moveUnit(-1)"
+                            @keydown.enter.prevent="enterUnit()"
+                            @keydown.escape.prevent.stop="closeUnit()"
+                            @keydown.tab="tabUnit()"
                             :placeholder="selectedUnitName || 'Select unit'"
                             class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none transition"
                             autocomplete="off"
                         >
                         <div
                             x-show="unitDropdownOpen"
+                            x-ref="unitList"
                             x-cloak
                             class="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg"
                         >
                             <template x-if="filteredUnits.length === 0">
                                 <div class="px-3.5 py-2.5 text-sm text-gray-400">No matches.</div>
                             </template>
-                            <template x-for="unit in filteredUnits" :key="unit.id">
+                            <template x-for="(unit, index) in filteredUnits" :key="unit.id">
                                 <button
                                     type="button"
                                     @click="selectUnit(unit)"
+                                    @mouseenter="unitIndex = index"
+                                    :data-active="index === unitIndex"
                                     class="w-full text-left px-3.5 py-2.5 text-sm hover:bg-brand-blue/10 dark:hover:bg-brand-blue/20 transition"
-                                    :class="form.unit_id == unit.id ? 'bg-brand-blue/5 text-brand-blue font-medium' : 'text-gray-700 dark:text-gray-200'"
+                                    :class="[form.unit_id == unit.id ? 'text-brand-blue font-medium' : 'text-gray-700 dark:text-gray-200', index === unitIndex ? 'bg-brand-blue/10 dark:bg-brand-blue/20' : '']"
                                     x-text="`${unit.name} (${unit.short_code})`"
                                 ></button>
                             </template>
