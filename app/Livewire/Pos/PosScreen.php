@@ -89,6 +89,13 @@ class PosScreen extends Component
 
     public function addFirstMatch(): void
     {
+        $this->itemSearch = trim($this->itemSearch);
+
+        // An empty box must never add an item just because only one is listed.
+        if ($this->itemSearch === '') {
+            return;
+        }
+
         $match = Item::where('is_active', true)->where('current_stock', '>', 0)->where('barcode', $this->itemSearch)->first();
         if (! $match) {
             $results = $this->itemResults;

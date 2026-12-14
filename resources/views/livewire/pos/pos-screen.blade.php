@@ -3,6 +3,7 @@
         customerSearchOpen: false,
         itemSearchOpen: false,
     }"
+    @item-added.window="itemSearchOpen = false; $refs.itemSearch.focus()"
     @sale-completed.window="
         $dispatch('toast', { message: 'Sale ' + $event.detail.invoiceNo + ' completed successfully.' });
         window.open('/pos/sales/' + $event.detail.saleId + '/receipt', '_blank');
@@ -17,8 +18,10 @@
                 <div class="relative flex-1" @click.outside="itemSearchOpen = false">
                     <input
                         type="text"
-                        wire:model.live.debounce.300ms="itemSearch"
+                        wire:model.live="itemSearch"
+                        x-ref="itemSearch"
                         wire:keydown.enter="addFirstMatch"
+                        @keydown.enter="$el.select()"
                         @focus="itemSearchOpen = true"
                         @input="itemSearchOpen = true"
                         placeholder="{{ \App\Models\CompanySettings::barcodesEnabled() ? 'Scan or search barcode/name...' : 'Search by item name...' }}"
