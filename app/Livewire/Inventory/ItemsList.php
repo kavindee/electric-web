@@ -158,6 +158,16 @@ class ItemsList extends Component
         $this->dispatch('toast', message: $message);
     }
 
+    /** Name of the item that already has this barcode, or null if it is free. */
+    public function barcodeOwner(string $barcode, ?int $editingId = null): ?string
+    {
+        $this->authorize('view items');
+
+        return Item::where('barcode', trim($barcode))
+            ->when($editingId, fn ($q) => $q->whereKeyNot($editingId))
+            ->value('name');
+    }
+
     /** Add a category from inside the item form. Returns it so the form can select it. */
     public function quickAddCategory(string $name): array
     {

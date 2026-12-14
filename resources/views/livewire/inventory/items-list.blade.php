@@ -15,6 +15,20 @@
         newUnitName: '',
         newUnitCode: '',
         saving: false,
+        cleared: {},
+        barcodeTakenBy: null,
+        async checkBarcode() {
+            const barcode = String(this.form.barcode || '').trim();
+            if (!barcode) return this.barcodeTakenBy = null;
+            const owner = await $wire.barcodeOwner(barcode, this.editingId);
+            // Ignore a late answer if the box has changed since.
+            if (String(this.form.barcode || '').trim() === barcode) this.barcodeTakenBy = owner;
+        },
+        scanned() {
+            // Scanners press Enter after the digits: move on to Name instead of saving.
+            this.$refs.nameInput.focus();
+            this.checkBarcode();
+        },
         startCategory() {
             $wire.clearErrors();
             this.newCategoryName = this.categorySearch === this.selectedCategoryName ? '' : this.categorySearch;
@@ -70,11 +84,13 @@
         },
         selectCategory(cat) {
             this.form.item_category_id = cat.id;
+            this.cleared.item_category_id = true;
             this.categorySearch = cat.name;
             this.categoryDropdownOpen = false;
         },
         selectUnit(unit) {
             this.form.unit_id = unit.id;
+            this.cleared.unit_id = true;
             this.unitSearch = `${unit.name} (${unit.short_code})`;
             this.unitDropdownOpen = false;
         },
@@ -88,6 +104,8 @@
             $wire.clearErrors();
             this.addingCategory = false;
             this.addingUnit = false;
+            this.cleared = {};
+            this.barcodeTakenBy = null;
             this.editingId = null;
             this.form = { barcode: '', name: '', item_category_id: '', unit_id: '', cost_price: '', selling_price: '', reorder_level: 0 };
             this.categorySearch = '';
@@ -99,6 +117,8 @@
             $wire.clearErrors();
             this.addingCategory = false;
             this.addingUnit = false;
+            this.cleared = {};
+            this.barcodeTakenBy = null;
             this.editingId = item.id;
             this.form = {
                 barcode: item.barcode ?? '',
@@ -129,6 +149,7 @@
             this.submitting = true;
             $wire.save(this.form, this.editingId).finally(() => {
                 this.submitting = false;
+                this.cleared = {};
             });
         },
         adjustSubmitting: false,
@@ -495,11 +516,15 @@
                     <input
                         type="text"
                         x-model="form.barcode"
+                        @input="cleared.barcode = true; barcodeTakenBy = null"
+                        @change="checkBarcode()"
+                        @keydown.enter.prevent="scanned()"
                         x-ref="barcodeInput"
                         class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm font-mono focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none transition"
                         placeholder="Scan or type barcode"
                     >
-                    @error('barcode') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                    @error('barcode') <p x-show="!cleared.barcode" class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                    <p x-show="barcodeTakenBy" x-cloak class="text-amber-600 dark:text-amber-400 text-xs mt-1.5">This barcode already belongs to "<span x-text="barcodeTakenBy"></span>".</p>
                 </div>
                 @endbarcodes
 
@@ -508,10 +533,12 @@
                     <input
                         type="text"
                         x-model="form.name"
+                        @input="cleared.name = true"
+                        x-ref="nameInput"
                         class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none transition"
                         placeholder="e.g. Castrol GTX 20W-50 1L"
                     >
-                    @error('name') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                    @error('name') <p x-show="!cleared.name" class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -559,7 +586,7 @@
                                 </div>
                             </div>
                         @endcan
-                        @error('item_category_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                        @error('item_category_id') <p x-show="!cleared.item_category_id" class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                     </div>
 
                     {{-- Unit combobox --}}
@@ -608,7 +635,7 @@
                                 </div>
                             </div>
                         @endcan
-                        @error('unit_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                        @error('unit_id') <p x-show="!cleared.unit_id" class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -618,20 +645,22 @@
                         <input
                             type="number" step="0.01" min="0"
                             x-model="form.cost_price"
+                            @input="cleared.cost_price = true"
                             class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none transition"
                             placeholder="0.00"
                         >
-                        @error('cost_price') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                        @error('cost_price') <p x-show="!cleared.cost_price" class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Selling Price</label>
                         <input
                             type="number" step="0.01" min="0"
                             x-model="form.selling_price"
+                            @input="cleared.selling_price = true"
                             class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none transition"
                             placeholder="0.00"
                         >
-                        @error('selling_price') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                        @error('selling_price') <p x-show="!cleared.selling_price" class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
