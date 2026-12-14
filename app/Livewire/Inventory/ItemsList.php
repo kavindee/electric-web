@@ -26,6 +26,7 @@ class ItemsList extends Component
 
     #[Url]
     public string $search = '';
+    #[Url]
     public bool $showInactive = false;
     #[Url]
     public string $sortBy = 'name';

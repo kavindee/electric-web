@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory;
 
+use App\Livewire\Concerns\ShowsItemUsage;
 use App\Models\Unit;
 use App\Models\Item;
 use App\Services\ActivityLogService;
@@ -15,6 +16,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class UnitsList extends Component
 {
+    use ShowsItemUsage;
     use WithFileUploads;
 
     #[Url]
@@ -100,6 +102,13 @@ class UnitsList extends Component
         $this->dispatch('toast', message: $message);
     }
 
+    public function itemUsage(int $id): array
+    {
+        $this->authorize('delete units');
+
+        return $this->usageOf('unit_id', $id);
+    }
+
     public function delete(int $id): void
     {
         $this->authorize('delete units');
@@ -109,7 +118,7 @@ class UnitsList extends Component
         $inUseCount = Item::withTrashed()->where('unit_id', $unit->id)->count();
 
         if ($inUseCount > 0) {
-            $this->dispatch('toast', message: "Cannot delete '{$unit->name}' — {$inUseCount} item(s) use this unit.");
+            $this->dispatch('delete-blocked');
             return;
         }
 

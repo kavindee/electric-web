@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory;
 
+use App\Livewire\Concerns\ShowsItemUsage;
 use App\Models\ItemCategory;
 use App\Models\Item;
 use App\Services\ActivityLogService;
@@ -15,6 +16,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class CategoriesList extends Component
 {
+    use ShowsItemUsage;
     use WithFileUploads;
 
     #[Url]
@@ -117,6 +119,13 @@ class CategoriesList extends Component
             : "'{$category->name}' is now inactive.");
     }
 
+    public function itemUsage(int $id): array
+    {
+        $this->authorize('delete categories');
+
+        return $this->usageOf('item_category_id', $id);
+    }
+
     public function delete(int $id): void
     {
         $this->authorize('delete categories');
@@ -126,7 +135,7 @@ class CategoriesList extends Component
         $inUseCount = Item::withTrashed()->where('item_category_id', $category->id)->count();
 
         if ($inUseCount > 0) {
-            $this->dispatch('toast', message: "Cannot delete '{$category->name}' — {$inUseCount} item(s) use this category.");
+            $this->dispatch('delete-blocked');
             return;
         }
 

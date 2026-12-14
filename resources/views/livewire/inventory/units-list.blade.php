@@ -8,6 +8,7 @@
         confirmDeleteId: null,
         confirmDeleteName: '',
         deleting: false,
+        usage: null,
         importOpen: false,
         importResultsOpen: false,
         openCreate() {
@@ -42,6 +43,14 @@
             this.confirmDeleteId = id;
             this.confirmDeleteName = name;
             this.deleting = false;
+            this.loadUsage();
+        },
+        loadUsage() {
+            const id = this.confirmDeleteId;
+            this.usage = null;
+            $wire.itemUsage(id).then((usage) => {
+                if (this.confirmDeleteId === id) this.usage = usage;
+            });
         },
         closeDeleteConfirm() {
             this.confirmDeleteId = null;
@@ -54,6 +63,7 @@
         }
     }"
     @unit-saved.window="close(); closeDeleteConfirm()"
+    @delete-blocked.window="deleting = false; loadUsage()"
     @import-finished.window="importOpen = false; importResultsOpen = true"
 >
     <div class="flex-wrap gap-3 flex items-center justify-between mb-6">
@@ -164,22 +174,7 @@
     </div>
 
     {{-- Delete Confirmation Modal --}}
-    <div x-show="confirmDeleteId !== null" x-cloak class="fixed inset-0 z-50 flex items-center justify-center px-4">
-        <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm" @click="closeDeleteConfirm()"></div>
-        <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden p-6" @click.stop>
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Delete Unit</h2>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                Are you sure you want to delete <span class="font-medium text-gray-700 dark:text-gray-200" x-text="confirmDeleteName"></span>? This cannot be undone.
-            </p>
-            <div class="flex justify-end gap-3">
-                <button type="button" @click="closeDeleteConfirm()" class="px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition">Cancel</button>
-                <button type="button" @click="confirmDelete()" :disabled="deleting" :class="deleting ? 'opacity-50 cursor-not-allowed' : ''" class="px-5 py-2.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 shadow-sm transition">
-                    <span x-show="!deleting">Delete</span>
-                    <span x-show="deleting">Deleting...</span>
-                </button>
-            </div>
-        </div>
-    </div>
+    <x-delete-with-usage title="Delete Unit" noun="unit" />
 
     {{-- Import Modal --}}
     <div x-show="importOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center px-4">
