@@ -23,6 +23,12 @@
         .center {
             text-align: center;
         }
+        .logo {
+            height: 90px;
+            max-width: 100%;
+            object-fit: contain;
+            margin-bottom: 4px;
+        }
         .business-name {
             font-size: 16px;
             font-weight: bold;
@@ -74,9 +80,9 @@
 <body onload="setTimeout(function () { window.print(); }, 500)">
     <div class="center">
         @if ($companySettings?->receipt_logo_path)
-            <img src="{{ Storage::url($companySettings->receipt_logo_path) }}" style="height: 40px; margin-bottom: 4px;">
+            <img src="{{ Storage::url($companySettings->receipt_logo_path) }}" class="logo">
         @elseif ($companySettings?->logo_path)
-            <img src="{{ Storage::url($companySettings->logo_path) }}" style="height: 40px; margin-bottom: 4px;">
+            <img src="{{ Storage::url($companySettings->logo_path) }}" class="logo">
         @endif
         <div class="business-name">{{ $companySettings->business_name ?? 'PS Auto Care' }}</div>
         <div class="business-details">
