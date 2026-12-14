@@ -9,6 +9,45 @@
         categoryDropdownOpen: false,
         unitSearch: '',
         unitDropdownOpen: false,
+        addingCategory: false,
+        newCategoryName: '',
+        addingUnit: false,
+        newUnitName: '',
+        newUnitCode: '',
+        saving: false,
+        startCategory() {
+            $wire.clearErrors();
+            this.newCategoryName = this.categorySearch === this.selectedCategoryName ? '' : this.categorySearch;
+            this.categoryDropdownOpen = false;
+            this.addingCategory = true;
+            this.$nextTick(() => this.$refs.newCategoryInput.focus());
+        },
+        async addCategory() {
+            if (this.saving) return;
+            this.saving = true;
+            const category = await $wire.quickAddCategory(this.newCategoryName).finally(() => this.saving = false);
+            if (!category?.id) return;
+            this.allCategories.push(category);
+            this.selectCategory(category);
+            this.addingCategory = false;
+        },
+        startUnit() {
+            $wire.clearErrors();
+            this.newUnitName = this.selectedUnitName && this.unitSearch === this.selectedUnitName ? '' : this.unitSearch;
+            this.newUnitCode = '';
+            this.unitDropdownOpen = false;
+            this.addingUnit = true;
+            this.$nextTick(() => this.$refs.newUnitInput.focus());
+        },
+        async addUnit() {
+            if (this.saving) return;
+            this.saving = true;
+            const unit = await $wire.quickAddUnit(this.newUnitName, this.newUnitCode).finally(() => this.saving = false);
+            if (!unit?.id) return;
+            this.allUnits.push(unit);
+            this.selectUnit(unit);
+            this.addingUnit = false;
+        },
         allCategories: @js($categories->map(fn($c) => ['id' => $c->id, 'name' => $c->name])),
         allUnits: @js($units->map(fn($u) => ['id' => $u->id, 'name' => $u->name, 'short_code' => $u->short_code])),
         get filteredCategories() {
@@ -47,6 +86,8 @@
         confirmingRemove: false,
         openCreate() {
             $wire.clearErrors();
+            this.addingCategory = false;
+            this.addingUnit = false;
             this.editingId = null;
             this.form = { barcode: '', name: '', item_category_id: '', unit_id: '', cost_price: '', selling_price: '', reorder_level: 0 };
             this.categorySearch = '';
@@ -56,6 +97,8 @@
         },
         openEdit(item) {
             $wire.clearErrors();
+            this.addingCategory = false;
+            this.addingUnit = false;
             this.editingId = item.id;
             this.form = {
                 barcode: item.barcode ?? '',
@@ -471,7 +514,7 @@
                     @error('name') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {{-- Category combobox --}}
                     <div class="relative" @click.outside="categoryDropdownOpen = false">
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Category</label>
@@ -502,7 +545,20 @@
                                     x-text="cat.name"
                                 ></button>
                             </template>
+                            @can('manage categories')
+                                <button type="button" @click="startCategory()" class="w-full text-left px-3.5 py-2.5 text-sm font-medium text-brand-blue border-t border-gray-100 dark:border-gray-700 hover:bg-brand-blue/10">+ Add new category</button>
+                            @endcan
                         </div>
+                        @can('manage categories')
+                            <div x-show="addingCategory" x-cloak class="mt-2 space-y-2 rounded-lg border border-brand-blue/40 p-3">
+                                <input type="text" x-model="newCategoryName" x-ref="newCategoryInput" @keydown.enter.prevent="addCategory()" placeholder="Category name" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none">
+                                @error('newCategoryName') <p class="text-red-500 text-xs">{{ $message }}</p> @enderror
+                                <div class="flex justify-end gap-2">
+                                    <button type="button" @click="addingCategory = false; $wire.clearErrors()" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">Cancel</button>
+                                    <button type="button" @click="addCategory()" :disabled="saving" class="px-3 py-1.5 text-sm font-medium text-white bg-brand-blue rounded-lg disabled:opacity-50">Add</button>
+                                </div>
+                            </div>
+                        @endcan
                         @error('item_category_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                     </div>
 
@@ -536,7 +592,22 @@
                                     x-text="`${unit.name} (${unit.short_code})`"
                                 ></button>
                             </template>
+                            @can('manage units')
+                                <button type="button" @click="startUnit()" class="w-full text-left px-3.5 py-2.5 text-sm font-medium text-brand-blue border-t border-gray-100 dark:border-gray-700 hover:bg-brand-blue/10">+ Add new unit</button>
+                            @endcan
                         </div>
+                        @can('manage units')
+                            <div x-show="addingUnit" x-cloak class="mt-2 space-y-2 rounded-lg border border-brand-blue/40 p-3">
+                                <input type="text" x-model="newUnitName" x-ref="newUnitInput" @keydown.enter.prevent="addUnit()" placeholder="Unit name, e.g. Piece" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none">
+                                @error('newUnitName') <p class="text-red-500 text-xs">{{ $message }}</p> @enderror
+                                <input type="text" x-model="newUnitCode" @keydown.enter.prevent="addUnit()" placeholder="Short code, e.g. pcs" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none">
+                                @error('newUnitCode') <p class="text-red-500 text-xs">{{ $message }}</p> @enderror
+                                <div class="flex justify-end gap-2">
+                                    <button type="button" @click="addingUnit = false; $wire.clearErrors()" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">Cancel</button>
+                                    <button type="button" @click="addUnit()" :disabled="saving" class="px-3 py-1.5 text-sm font-medium text-white bg-brand-blue rounded-lg disabled:opacity-50">Add</button>
+                                </div>
+                            </div>
+                        @endcan
                         @error('unit_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                     </div>
                 </div>

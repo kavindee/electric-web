@@ -158,6 +158,65 @@ class ItemsList extends Component
         $this->dispatch('toast', message: $message);
     }
 
+    /** Add a category from inside the item form. Returns it so the form can select it. */
+    public function quickAddCategory(string $name): array
+    {
+        $this->authorize('manage categories');
+
+        $name = trim($name);
+        $validated = Validator::make(
+            ['newCategoryName' => $name],
+            ['newCategoryName' => 'required|string|max:255|unique:item_categories,name'],
+            ['newCategoryName.unique' => "A category named '{$name}' already exists."],
+            ['newCategoryName' => 'category name'],
+        )->validate();
+
+        $category = ItemCategory::create(['name' => $validated['newCategoryName'], 'is_active' => true]);
+
+        app(ActivityLogService::class)->log(
+            action: 'created',
+            description: "Created category '{$category->name}'",
+            subject: $category,
+        );
+        $this->resetErrorBag('newCategoryName');
+        $this->dispatch('toast', message: 'Category added.');
+
+        return ['id' => $category->id, 'name' => $category->name];
+    }
+
+    /** Add a unit from inside the item form. Returns it so the form can select it. */
+    public function quickAddUnit(string $name, string $shortCode): array
+    {
+        $this->authorize('manage units');
+
+        $name = trim($name);
+        $shortCode = trim($shortCode);
+        $validated = Validator::make(
+            ['newUnitName' => $name, 'newUnitCode' => $shortCode],
+            [
+                'newUnitName' => 'required|string|max:255|unique:units,name',
+                'newUnitCode' => 'required|string|max:20|unique:units,short_code',
+            ],
+            [
+                'newUnitName.unique' => "A unit named '{$name}' already exists.",
+                'newUnitCode.unique' => "The short code '{$shortCode}' is already in use.",
+            ],
+            ['newUnitName' => 'unit name', 'newUnitCode' => 'short code'],
+        )->validate();
+
+        $unit = Unit::create(['name' => $validated['newUnitName'], 'short_code' => $validated['newUnitCode']]);
+
+        app(ActivityLogService::class)->log(
+            action: 'created',
+            description: "Created unit '{$unit->name}'",
+            subject: $unit,
+        );
+        $this->resetErrorBag(['newUnitName', 'newUnitCode']);
+        $this->dispatch('toast', message: 'Unit added.');
+
+        return ['id' => $unit->id, 'name' => $unit->name, 'short_code' => $unit->short_code];
+    }
+
     public function toggleActive(int $itemId): void
     {
         $this->authorize('edit items');
