@@ -12,12 +12,16 @@
         * {
             box-sizing: border-box;
         }
+        /* Thermal printers only print solid dots: thin or small letters break up,
+           so everything here is a heavy font in pure black. */
         body {
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            font-weight: bold;
+            line-height: 1.35;
             width: 80mm;
             margin: 0;
-            padding: 8px 10px;
+            padding: 8px 14px;
             color: #000;
         }
         .center {
@@ -30,50 +34,53 @@
             margin-bottom: 4px;
         }
         .business-name {
-            font-size: 16px;
-            font-weight: bold;
+            font-size: 18px;
+            font-weight: 900;
         }
         .business-details {
-            font-size: 10px;
+            font-size: 12px;
             margin-top: 2px;
         }
         .divider {
-            border-top: 1px dashed #000;
+            border-top: 2px dashed #000;
             margin: 8px 0;
         }
         .row {
             display: flex;
             justify-content: space-between;
+            gap: 8px;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 11px;
             margin: 6px 0;
         }
         th {
             text-align: left;
-            border-bottom: 1px solid #000;
+            border-bottom: 2px solid #000;
             padding-bottom: 3px;
-            font-size: 10px;
         }
         td {
-            padding: 3px 0;
+            padding: 4px 0;
             vertical-align: top;
+        }
+        th + th, td + td {
+            padding-left: 8px;
+            white-space: nowrap;
         }
         .text-right {
             text-align: right;
         }
         .totals .row {
-            padding: 1px 0;
+            padding: 2px 0;
         }
-        .grand-total {
-            font-weight: bold;
-            font-size: 14px;
+        .totals .grand-total {
+            font-weight: 900;
+            font-size: 17px;
         }
         .footer {
             margin-top: 10px;
-            font-size: 10px;
+            font-size: 12px;
         }
     </style>
 </head>
