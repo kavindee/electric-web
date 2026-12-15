@@ -299,6 +299,14 @@
             <input type="checkbox" wire:model.live="showInactive" class="rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
             Show inactive
         </label>
+        <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 sm:ml-auto">
+            Show
+            <select wire:model.live="perPage" class="rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-2 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none">
+                @foreach ([15, 30, 50, 100] as $n)
+                    <option value="{{ $n }}">{{ $n }}</option>
+                @endforeach
+            </select>
+        </label>
     </div>
 
     <div class="mb-3">{{ $items->links() }}</div>

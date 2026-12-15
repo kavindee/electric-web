@@ -28,6 +28,9 @@ class ItemsList extends Component
     public string $search = '';
     #[Url]
     public bool $showInactive = false;
+
+    #[Url]
+    public int $perPage = 50;
     #[Url]
     public string $sortBy = 'name';
 
@@ -49,6 +52,14 @@ class ItemsList extends Component
 
     public function updatingSearch(): void
     {
+        $this->resetPage();
+    }
+
+    public function updatedPerPage(): void
+    {
+        if (! in_array($this->perPage, [15, 30, 50, 100], true)) {
+            $this->perPage = 50;
+        }
         $this->resetPage();
     }
 
@@ -563,7 +574,7 @@ class ItemsList extends Component
 
     public function render()
     {
-        $items = $this->baseQuery()->paginate(15);
+        $items = $this->baseQuery()->paginate(in_array($this->perPage, [15, 30, 50, 100], true) ? $this->perPage : 50);
 
         return view('livewire.inventory.items-list', [
             'items' => $items,
