@@ -38,7 +38,7 @@
         </div>
     </div>
 
-    <div wire:key="daybook-chart-{{ $fromDate }}-{{ $toDate }}" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-6" wire:ignore.self>
+    <div wire:key="daybook-chart-{{ $fromDate }}-{{ $toDate }}" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 mb-6" wire:ignore>
         <div class="relative h-56 max-w-2xl">
             <canvas x-data x-init="
                 new Chart($refs.canvas, {
