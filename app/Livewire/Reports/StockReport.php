@@ -12,6 +12,14 @@ class StockReport extends Component
 {
     use WithPagination;
 
+    // A filter changed: go back to page 1, otherwise a page that no longer exists shows an empty table.
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['categoryId', 'lowStockOnly'], true)) {
+            $this->resetPage();
+        }
+    }
+
     #[Url]
     public ?int $categoryId = null;
 

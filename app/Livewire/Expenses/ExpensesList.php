@@ -15,6 +15,14 @@ class ExpensesList extends Component
 {
     use WithPagination;
 
+    // A filter changed: go back to page 1, otherwise a page that no longer exists shows an empty table.
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['filterCategoryId', 'fromDate', 'toDate'], true)) {
+            $this->resetPage();
+        }
+    }
+
     // --- Filters (URL-bound, same pattern as Items search) ---
     #[Url]
     public ?int $filterCategoryId = null;

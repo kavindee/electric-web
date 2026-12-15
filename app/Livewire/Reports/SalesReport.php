@@ -12,6 +12,14 @@ class SalesReport extends Component
 {
     use WithPagination;
 
+    // A filter changed: go back to page 1, otherwise a page that no longer exists shows an empty table.
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['fromDate', 'toDate', 'cashierId'], true)) {
+            $this->resetPage();
+        }
+    }
+
     #[Url]
     public ?string $fromDate = null;
 
