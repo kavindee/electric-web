@@ -63,6 +63,10 @@ class SaleDetail extends Component
 
     public function render()
     {
-        return view('livewire.pos.sale-detail');
+        $preview = ! $this->sale->trashed() && auth()->user()->canCancelSales()
+            ? app(SaleCancellationService::class)->preview($this->sale)
+            : null;
+
+        return view('livewire.pos.sale-detail', ['preview' => $preview]);
     }
 }

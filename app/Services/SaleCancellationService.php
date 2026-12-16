@@ -26,14 +26,8 @@ class SaleCancellationService
             $this->ensureCancellable($sale);
 
             foreach ($sale->items as $line) {
-                $item = Item::find($line->item_id);
-
-                if (! $item) {
-                    throw new SaleCancellationException('An item on this bill has since been deleted, so its stock cannot be put back.');
-                }
-
                 app(StockMovementService::class)->record(
-                    item: $item,
+                    item: Item::findOrFail($line->item_id),
                     type: 'sale_cancel',
                     quantityChange: $line->quantity,
                     sourceable: $sale,
@@ -79,10 +73,60 @@ class SaleCancellationService
         });
     }
 
+    /**
+     * What cancelling would change, as before and after figures, or the reason
+     * it is not allowed. Read only.
+     */
+    public function preview(PosSale $sale): array
+    {
+        try {
+            $this->ensureCancellable($sale);
+        } catch (SaleCancellationException $e) {
+            return ['blocked' => $e->getMessage(), 'items' => [], 'accounts' => [], 'customer' => null];
+        }
+
+        $items = $sale->items()->with('item')->get()->map(fn ($line) => [
+            'name' => $line->item->name,
+            'quantity' => (int) $line->quantity,
+            'before' => (int) $line->item->current_stock,
+            'after' => (int) $line->item->current_stock + (int) $line->quantity,
+        ])->all();
+
+        $accounts = $sale->accountTransactions()->with('account')->where('direction', 'in')->get()
+            ->groupBy('account_id')
+            ->map(function ($payments) {
+                $account = $payments->first()->account;
+                $amount = (float) $payments->sum('amount');
+
+                return [
+                    'name' => $account->name,
+                    'amount' => $amount,
+                    'before' => (float) $account->current_balance,
+                    'after' => (float) $account->current_balance - $amount,
+                ];
+            })->values()->all();
+
+        $customer = null;
+        if ((float) $sale->due_amount > 0 && $sale->customer) {
+            $customer = [
+                'name' => $sale->customer->name,
+                'before' => (float) $sale->customer->dues_balance,
+                'after' => (float) $sale->customer->dues_balance - (float) $sale->due_amount,
+            ];
+        }
+
+        return ['blocked' => null, 'items' => $items, 'accounts' => $accounts, 'customer' => $customer];
+    }
+
     private function ensureCancellable(PosSale $sale): void
     {
         if ($sale->trashed()) {
             throw new SaleCancellationException('This sale is already cancelled.');
+        }
+
+        // Deleted items are hidden from this relation, so their stock cannot be put back.
+        if ($sale->items()->whereDoesntHave('item')->exists()) {
+            throw new SaleCancellationException('An item on this bill has since been deleted, so its stock cannot be put back.');
         }
 
         if ($sale->returns()->where('status', '!=', 'rejected')->exists()) {

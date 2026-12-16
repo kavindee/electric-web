@@ -22,14 +22,63 @@
             <p class="font-semibold">This sale was cancelled.</p>
             <p>By {{ $sale->cancelledBy->name ?? '—' }} on {{ $sale->deleted_at->format('d M Y, h:i A') }}. Reason: {{ $sale->cancel_reason }}</p>
         </div>
-    @elseif (auth()->user()->canCancelSales())
+    @elseif ($preview)
         <div x-show="cancelOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center px-4">
             <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm" @click="cancelOpen = false"></div>
-            <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-sm p-6">
+            <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Cancel {{ $sale->invoice_no }}</h2>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                    Stock goes back, {{ number_format($sale->paid_amount, 2) }} is taken out of the account it was paid into{{ $sale->due_amount > 0 ? ', and the customer no longer owes for this bill' : '' }}. This cannot be undone.
-                </p>
+
+                @if ($preview['blocked'])
+                    <p class="text-sm text-red-600 dark:text-red-400 mb-5">{{ $preview['blocked'] }}</p>
+                    <div class="flex justify-end">
+                        <button type="button" @click="cancelOpen = false" class="px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Close</button>
+                    </div>
+                @else
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">This is what will change. It cannot be undone.</p>
+
+                <div class="mb-4 space-y-3 text-sm">
+                    <div>
+                        <p class="font-medium text-gray-700 dark:text-gray-300 mb-1">Stock goes back</p>
+                        <ul class="rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
+                            @foreach ($preview['items'] as $row)
+                                <li class="flex justify-between gap-3 px-3 py-2">
+                                    <span class="text-gray-800 dark:text-gray-200">{{ $row['name'] }} <span class="text-green-600 dark:text-green-400">+{{ $row['quantity'] }}</span></span>
+                                    <span class="text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ $row['before'] }} → {{ $row['after'] }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+
+                    @if ($preview['accounts'])
+                        <div>
+                            <p class="font-medium text-gray-700 dark:text-gray-300 mb-1">Money taken out</p>
+                            <ul class="rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
+                                @foreach ($preview['accounts'] as $row)
+                                    <li class="px-3 py-2">
+                                        <div class="flex justify-between gap-3">
+                                            <span class="text-gray-800 dark:text-gray-200">{{ $row['name'] }}</span>
+                                            <span class="text-red-600 dark:text-red-400">−{{ number_format($row['amount'], 2) }}</span>
+                                        </div>
+                                        <p class="text-xs text-gray-400 text-right">Balance {{ number_format($row['before'], 2) }} → {{ number_format($row['after'], 2) }}</p>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    @if ($preview['customer'])
+                        <div>
+                            <p class="font-medium text-gray-700 dark:text-gray-300 mb-1">Customer credit removed</p>
+                            <p class="flex justify-between gap-3 rounded-lg border border-gray-200 dark:border-gray-700 px-3 py-2">
+                                <span class="text-gray-800 dark:text-gray-200">{{ $preview['customer']['name'] }} owes</span>
+                                <span class="text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ number_format($preview['customer']['before'], 2) }} → {{ number_format($preview['customer']['after'], 2) }}</span>
+                            </p>
+                        </div>
+                    @endif
+
+                    <p class="text-gray-500 dark:text-gray-400">{{ number_format($sale->total_amount, 2) }} is removed from sales totals and reports. The bill stays in history as Cancelled.</p>
+                </div>
+
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Reason</label>
                 <input type="text" x-model="reason" maxlength="500" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm">
                 @error('cancel') <p class="text-red-500 text-xs mt-2">{{ $message }}</p> @enderror
@@ -37,6 +86,7 @@
                     <button type="button" @click="cancelOpen = false" class="px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Keep Sale</button>
                     <button type="button" @click="$wire.cancelSale(reason)" wire:loading.attr="disabled" wire:target="cancelSale" class="px-5 py-2.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50">Cancel Sale</button>
                 </div>
+                @endif
             </div>
         </div>
     @endif
