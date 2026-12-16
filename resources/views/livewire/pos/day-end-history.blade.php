@@ -12,6 +12,7 @@
                     <th class="px-4 py-3 font-medium text-right">Actual</th>
                     <th class="px-4 py-3 font-medium text-right">Variance</th>
                     <th class="px-4 py-3 font-medium">Note</th>
+                    <th class="px-4 py-3 font-medium text-right">Slip</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -26,9 +27,10 @@
                             {{ $record->variance > 0 ? '+' : '' }}{{ number_format($record->variance, 2) }}
                         </td>
                         <td class="px-4 py-3 text-gray-500 dark:text-gray-400">{{ $record->note ?: '—' }}</td>
+                        <td class="px-4 py-3 text-right"><a href="{{ route('pos.dayend.slip', $record) }}" target="_blank" class="text-brand-blue hover:underline font-medium">Print</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-4 py-8 text-center text-gray-400">No day-end records yet.</td></tr>
+                    <tr><td colspan="8" class="px-4 py-8 text-center text-gray-400">No day-end records yet.</td></tr>
                 @endforelse
             </tbody>
         </table>

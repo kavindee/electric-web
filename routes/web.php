@@ -117,6 +117,19 @@ Route::middleware('auth')->group(function () {
             ->stream('test.pdf');
     });
 
+    Route::get('/pos/day-end/{dayEnd}/slip', function (\App\Models\DayEndReconciliation $dayEnd) {
+        $user = auth()->user();
+        abort_unless(
+            $user->can('view day-end history')
+                || ($dayEnd->cashier_id === $user->id && $user->can('perform day-end')),
+            403
+        );
+        $dayEnd->load('cashier');
+        $summary = $dayEnd->salesSummary();
+        $companySettings = \App\Models\CompanySettings::first();
+        return view('pos.day-end-slip', compact('dayEnd', 'summary', 'companySettings'));
+    })->name('pos.dayend.slip');
+
     Route::get('/pos/sales/{sale}/receipt', function (PosSale $sale) {
         $sale->load(['customer', 'cashier', 'items.item', 'accountTransactions.account']);
         $companySettings = \App\Models\CompanySettings::first();

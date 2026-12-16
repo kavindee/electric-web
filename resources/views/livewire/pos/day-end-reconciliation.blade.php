@@ -1,4 +1,4 @@
-<div x-data>
+<div x-data @day-end-completed.window="window.open($event.detail.url, '_blank')">
     <h1 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-6">Day-End Reconciliation</h1>
 
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 max-w-lg">
@@ -10,6 +10,9 @@
         @if ($alreadyClosed)
             <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 text-sm text-amber-800 dark:text-amber-300">
                 Day-end has already been completed for this date. Check Day-End History for the record.
+                @if ($closedRecord)
+                    <a href="{{ route('pos.dayend.slip', $closedRecord) }}" target="_blank" class="mt-3 inline-block px-4 py-2 bg-brand-blue text-white font-medium rounded-lg hover:bg-brand-blue/90">Print day-end slip</a>
+                @endif
             </div>
         @else
             <div class="space-y-1 text-sm mb-5 pb-5 border-b border-gray-100 dark:border-gray-700">

@@ -95,7 +95,7 @@ class DayEndReconciliation extends Component
         $actual = (float) $validated['actual_cash'];
         $variance = round($actual - $expected, 2);
 
-        DayEndModel::create([
+        $record = DayEndModel::create([
             'cashier_id' => auth()->id(),
             'business_date' => $this->businessDate,
             'opening_float' => $this->openingFloat,
@@ -106,11 +106,16 @@ class DayEndReconciliation extends Component
         ]);
 
         $this->alreadyClosed = true;
+        $this->dispatch('day-end-completed', url: route('pos.dayend.slip', $record));
         $this->dispatch('toast', message: 'Day-end reconciliation saved. Variance: ' . number_format($variance, 2));
     }
 
     public function render()
     {
-        return view('livewire.pos.day-end-reconciliation');
+        return view('livewire.pos.day-end-reconciliation', [
+            'closedRecord' => $this->alreadyClosed
+                ? DayEndModel::where('cashier_id', auth()->id())->whereDate('business_date', $this->businessDate)->first()
+                : null,
+        ]);
     }
 }
