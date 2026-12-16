@@ -126,8 +126,11 @@ Route::middleware('auth')->group(function () {
         );
         $dayEnd->load('cashier');
         $summary = $dayEnd->salesSummary();
+        // Older records used a different formula; show the breakdown only when it adds up.
+        $drawer = \App\Models\DayEndReconciliation::drawer($dayEnd->business_date->format('Y-m-d'), $dayEnd->created_at);
+        $lines = abs($drawer['expected'] - (float) $dayEnd->expected_cash) < 0.01 ? $drawer['lines'] : [];
         $companySettings = \App\Models\CompanySettings::first();
-        return view('pos.day-end-slip', compact('dayEnd', 'summary', 'companySettings'));
+        return view('pos.day-end-slip', compact('dayEnd', 'summary', 'lines', 'companySettings'));
     })->name('pos.dayend.slip');
 
     Route::get('/pos/sales/{sale}/receipt', function (PosSale $sale) {

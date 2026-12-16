@@ -46,6 +46,9 @@
 
     <div class="section">CASH IN DRAWER</div>
     <div class="row"><span>Opening float</span><span>{{ number_format($dayEnd->opening_float, 2) }}</span></div>
+    @foreach ($lines as $label => $amount)
+        <div class="row"><span>{{ $label }}</span><span>{{ $amount < 0 ? '-' : '+' }}{{ number_format(abs($amount), 2) }}</span></div>
+    @endforeach
     <div class="row big"><span>Expected cash</span><span>{{ number_format($dayEnd->expected_cash, 2) }}</span></div>
     <div class="row"><span>Counted cash</span><span>{{ number_format($dayEnd->actual_counted_cash, 2) }}</span></div>
     <div class="row"><span>Difference</span><span>{{ $dayEnd->variance > 0 ? '+' : '' }}{{ number_format($dayEnd->variance, 2) }}</span></div>

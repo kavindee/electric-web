@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class DayEndReconciliation extends Model
 {
@@ -18,6 +20,64 @@ class DayEndReconciliation extends Model
         'actual_counted_cash' => 'decimal:2',
         'variance' => 'decimal:2',
     ];
+
+    /**
+     * The shop has one cash drawer, so the last closing before this date is the
+     * starting point, whoever did it.
+     */
+    public static function previousClosing(string $businessDate): ?self
+    {
+        return static::whereDate('business_date', '<', $businessDate)
+            ->orderByDesc('business_date')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
+     * Opening cash plus every movement on the cash account since the last
+     * closing, up to $until (and never past the end of the business date).
+     */
+    public static function drawer(string $businessDate, ?CarbonInterface $until = null): array
+    {
+        $previous = static::previousClosing($businessDate);
+        $day = Carbon::parse($businessDate);
+        $until ??= now();
+        $until = $until->lt($day->copy()->endOfDay()) ? $until : $day->copy()->endOfDay();
+
+        $transactions = AccountTransaction::whereHas('account', fn ($q) => $q->where('type', 'cash'))
+            ->when(
+                $previous,
+                fn ($q) => $q->where('created_at', '>', $previous->created_at),
+                fn ($q) => $q->where('created_at', '>=', $day->copy()->startOfDay()),
+            )
+            ->where('created_at', '<=', $until)
+            ->orderBy('id')
+            ->get();
+
+        $labels = [
+            (new PosSale)->getMorphClass() => 'Cash sales',
+            (new PosReturn)->getMorphClass() => 'Cash refunds',
+            (new Expense)->getMorphClass() => 'Expenses',
+            (new GoodsReceivedNote)->getMorphClass() => 'Purchases (GRN)',
+            (new CustomerLedgerEntry)->getMorphClass() => 'Customer payments',
+            (new SupplierLedgerEntry)->getMorphClass() => 'Supplier payments',
+        ];
+
+        $lines = [];
+        foreach ($transactions as $t) {
+            $in = $t->direction === 'in';
+            $label = $labels[$t->transactionable_type] ?? ($in ? 'Other cash in' : 'Other cash out');
+            $lines[$label] = round(($lines[$label] ?? 0) + ($in ? 1 : -1) * (float) $t->amount, 2);
+        }
+
+        $opening = $previous ? (float) $previous->actual_counted_cash : 0.0;
+
+        return [
+            'opening' => $opening,
+            'lines' => $lines,
+            'expected' => round($opening + array_sum($lines), 2),
+        ];
+    }
 
     /**
      * Shop-wide sales for the business date, up to the moment of closing, so a

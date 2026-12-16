@@ -10,6 +10,7 @@
         @if ($alreadyClosed)
             <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 text-sm text-amber-800 dark:text-amber-300">
                 Day-end has already been completed for this date. Check Day-End History for the record.
+                @error('actualCash') <p class="text-red-600 mt-2">{{ $message }}</p> @enderror
                 @if ($closedRecord)
                     <a href="{{ route('pos.dayend.slip', $closedRecord) }}" target="_blank" class="mt-3 inline-block px-4 py-2 bg-brand-blue text-white font-medium rounded-lg hover:bg-brand-blue/90">Print day-end slip</a>
                 @endif
@@ -19,10 +20,15 @@
                 <div class="flex justify-between text-gray-500 dark:text-gray-400">
                     <span>Opening Float</span><span>{{ number_format($openingFloat, 2) }}</span>
                 </div>
+                @foreach ($this->drawer['lines'] as $label => $amount)
+                    <div class="flex justify-between text-gray-500 dark:text-gray-400">
+                        <span>{{ $label }}</span><span>{{ $amount < 0 ? '−' : '+' }} {{ number_format(abs($amount), 2) }}</span>
+                    </div>
+                @endforeach
                 <div class="flex justify-between font-medium text-gray-900 dark:text-gray-100 pt-1">
                     <span>Expected Cash</span><span>{{ number_format($this->expectedCash, 2) }}</span>
                 </div>
-                <p class="text-xs text-gray-400 pt-1">Opening float + cash sales − cash refunds − cash expenses.</p>
+                <p class="text-xs text-gray-400 pt-1">Opening float + all cash in − all cash out since the last day-end.</p>
             </div>
 
             <div class="mb-4">

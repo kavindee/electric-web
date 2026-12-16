@@ -2,13 +2,9 @@
 
 namespace App\Livewire\Pos;
 
-use App\Models\AccountTransaction;
 use App\Models\DayEndReconciliation as DayEndModel;
-use App\Models\PosReturn;
-use App\Models\PosSale;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Component;
-use App\Models\Expense;
 
 class DayEndReconciliation extends Component
 {
@@ -34,47 +30,24 @@ class DayEndReconciliation extends Component
 
     protected function loadOpeningFloat(): void
     {
-        $previous = DayEndModel::where('cashier_id', auth()->id())
-            ->where('business_date', '<', $this->businessDate)
-            ->latest('business_date')
-            ->first();
+        $previous = DayEndModel::previousClosing($this->businessDate);
 
         $this->openingFloat = $previous ? (float) $previous->actual_counted_cash : 0;
     }
 
     protected function checkAlreadyClosed(): void
     {
-        $this->alreadyClosed = DayEndModel::where('cashier_id', auth()->id())
-            ->where('business_date', $this->businessDate)
-            ->exists();
+        $this->alreadyClosed = DayEndModel::whereDate('business_date', $this->businessDate)->exists();
+    }
+
+    public function getDrawerProperty(): array
+    {
+        return DayEndModel::drawer($this->businessDate);
     }
 
     public function getExpectedCashProperty(): float
     {
-        $cashSales = PosSale::whereDate('sale_date', $this->businessDate)
-            ->whereHas('accountTransactions.account', fn ($q) => $q->where('type', 'cash'))
-            ->with(['accountTransactions.account'])
-            ->get()
-            ->flatMap->accountTransactions
-            ->filter(fn ($t) => $t->account->type === 'cash' && $t->direction === 'in')
-            ->sum('amount');
-
-        $cashRefunds = PosReturn::whereDate('approved_at', $this->businessDate)
-            ->where('status', 'approved')
-            ->whereHas('sale')
-            ->get()
-            ->sum(function ($return) {
-                return AccountTransaction::where('transactionable_type', 'pos_return')
-                    ->where('transactionable_id', $return->id)
-                    ->whereHas('account', fn ($q) => $q->where('type', 'cash'))
-                    ->sum('amount');
-            });
-
-        $cashExpenses = Expense::whereDate('expense_date', $this->businessDate)
-            ->whereHas('account', fn ($q) => $q->where('type', 'cash'))
-            ->sum('amount');
-
-        return round($this->openingFloat + (float) $cashSales - (float) $cashRefunds - $cashExpenses, 2);
+        return $this->drawer['expected'];
     }
 
     public function submit(): void
@@ -85,6 +58,25 @@ class DayEndReconciliation extends Component
             $this->addError('actualCash', 'Day-end has already been completed for this date.');
             return;
         }
+
+        $this->checkAlreadyClosed();
+        if ($this->alreadyClosed) {
+            $this->addError('actualCash', 'Day-end has already been completed for this date.');
+            return;
+        }
+
+        if ($this->businessDate > now()->format('Y-m-d')) {
+            $this->addError('actualCash', 'You cannot close a future date.');
+            return;
+        }
+
+        if (DayEndModel::whereDate('business_date', '>', $this->businessDate)->exists()) {
+            $this->addError('actualCash', 'A later date is already closed, so this date can no longer be closed.');
+            return;
+        }
+
+        // The last closing may have changed since the page was opened.
+        $this->loadOpeningFloat();
 
         $validated = Validator::make(
             ['actual_cash' => $this->actualCash],
@@ -114,7 +106,7 @@ class DayEndReconciliation extends Component
     {
         return view('livewire.pos.day-end-reconciliation', [
             'closedRecord' => $this->alreadyClosed
-                ? DayEndModel::where('cashier_id', auth()->id())->whereDate('business_date', $this->businessDate)->first()
+                ? DayEndModel::whereDate('business_date', $this->businessDate)->first()
                 : null,
         ]);
     }
