@@ -32,7 +32,15 @@ class SalesList extends Component
                 ->withSum('paymentAllocations', 'amount')
                 ->when(! $this->canViewAllSales(), fn ($q) => $q->where('cashier_id', auth()->id()))
                 ->when($this->search, fn ($q) => $q->where('invoice_no', 'like', "%{$this->search}%"))
-                ->when($this->status, fn ($q) => $q->where('status', $this->status))
+                ->when(
+                    $this->status === 'cancelled',
+                    fn ($q) => $q->onlyTrashed(),
+                    fn ($q) => $q->when(
+                        $this->status,
+                        fn ($q) => $q->where('status', $this->status),
+                        fn ($q) => $q->withTrashed(),
+                    ),
+                )
                 ->latest('sale_date')
                 ->paginate(15);
 

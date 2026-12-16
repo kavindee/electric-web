@@ -1,7 +1,8 @@
-<div>
+<div x-data="{ cancelOpen: false, reason: '' }">
     <div class="flex-wrap gap-3 flex items-center justify-between mb-6 print:hidden">
         <a href="{{ route('pos.sales.index') }}" class="text-sm text-brand-blue hover:underline">← Back to Sales</a>
         <div class="flex gap-3 flex-wrap">
+            @unless ($sale->trashed())
             <a href="{{ route('pos.sales.receipt', $sale) }}" target="_blank" class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">Print Receipt</a>
             <a href="{{ route('pos.sales.invoice', $sale) }}" target="_blank" class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">A4 Invoice</a>
             @can('initiate return')
@@ -9,8 +10,36 @@
                     <a href="{{ route('pos.returns.create', $sale->id) }}" class="px-4 py-2 bg-brand-blue text-white text-sm font-medium rounded-lg hover:bg-brand-blue/90">Initiate Return</a>
                 @endif
             @endcan
+            @if (auth()->user()->canCancelSales())
+                <button type="button" @click="cancelOpen = true" class="px-4 py-2 border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 text-sm font-medium rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20">Cancel Sale</button>
+            @endif
+            @endunless
         </div>
     </div>
+
+    @if ($sale->trashed())
+        <div class="mb-6 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-700 dark:text-red-300">
+            <p class="font-semibold">This sale was cancelled.</p>
+            <p>By {{ $sale->cancelledBy->name ?? '—' }} on {{ $sale->deleted_at->format('d M Y, h:i A') }}. Reason: {{ $sale->cancel_reason }}</p>
+        </div>
+    @elseif (auth()->user()->canCancelSales())
+        <div x-show="cancelOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center px-4">
+            <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm" @click="cancelOpen = false"></div>
+            <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Cancel {{ $sale->invoice_no }}</h2>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    Stock goes back, {{ number_format($sale->paid_amount, 2) }} is taken out of the account it was paid into{{ $sale->due_amount > 0 ? ', and the customer no longer owes for this bill' : '' }}. This cannot be undone.
+                </p>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Reason</label>
+                <input type="text" x-model="reason" maxlength="500" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm">
+                @error('cancel') <p class="text-red-500 text-xs mt-2">{{ $message }}</p> @enderror
+                <div class="flex justify-end gap-3 mt-5">
+                    <button type="button" @click="cancelOpen = false" class="px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Keep Sale</button>
+                    <button type="button" @click="$wire.cancelSale(reason)" wire:loading.attr="disabled" wire:target="cancelSale" class="px-5 py-2.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50">Cancel Sale</button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
         <div class="flex-wrap gap-3 flex justify-between items-start mb-6">
@@ -25,15 +54,15 @@
                     'returned' => 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400',
                 ];
             @endphp
-            <span class="inline-flex items-center text-xs font-medium px-3 py-1.5 rounded-full {{ $statusStyles[$sale->status] ?? '' }}">
-                {{ ucfirst(str_replace('_', ' ', $sale->status)) }}
+            <span class="inline-flex items-center text-xs font-medium px-3 py-1.5 rounded-full {{ $sale->trashed() ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400' : ($statusStyles[$sale->status] ?? '') }}">
+                {{ $sale->trashed() ? 'Cancelled' : ucfirst(str_replace('_', ' ', $sale->status)) }}
             </span>
         </div>
 
         <div class="grid grid-cols-3 gap-4 mb-6 text-sm">
             <div><p class="text-gray-500 dark:text-gray-400">Customer</p><p class="font-medium text-gray-900 dark:text-gray-100">{{ $sale->customer->name ?? 'Walk-in' }}</p></div>
             <div><p class="text-gray-500 dark:text-gray-400">Cashier</p><p class="font-medium text-gray-900 dark:text-gray-100">{{ $sale->cashier->name ?? '—' }}</p></div>
-            <div><p class="text-gray-500 dark:text-gray-400">Payment Method(s)</p><p class="font-medium text-gray-900 dark:text-gray-100">{{ $sale->accountTransactions->pluck('account.name')->join(', ') ?: 'Credit only' }}</p></div>
+            <div><p class="text-gray-500 dark:text-gray-400">Payment Method(s)</p><p class="font-medium text-gray-900 dark:text-gray-100">{{ $sale->accountTransactions->pluck('account.name')->unique()->join(', ') ?: 'Credit only' }}</p></div>
         </div>
 
         <div class="overflow-x-auto print:overflow-visible">

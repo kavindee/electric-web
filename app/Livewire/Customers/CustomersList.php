@@ -51,7 +51,7 @@ class CustomersList extends Component
         $customer = Customer::findOrFail($customerId);
 
         $hasHistory = $customer->ledgerEntries()->exists()
-            || \App\Models\PosSale::where('customer_id', $customer->id)->exists();
+            || \App\Models\PosSale::withTrashed()->where('customer_id', $customer->id)->exists();
 
         if ($hasHistory) {
             $this->dispatch('toast', message: "Can't delete '{$customer->name}' — it has transaction history. Deactivate it instead.");

@@ -55,7 +55,7 @@ class UserForm extends Component
             ? Role::find($this->roleId)?->permissions->pluck('name')->toArray() ?? []
             : [];
 
-        foreach (PermissionModules::all() as $permissions) {
+        foreach (PermissionModules::forUsers() as $permissions) {
             foreach ($permissions as $permission) {
                 $inRole = in_array($permission, $rolePermissions);
                 $denied = in_array($permission, $denials);
@@ -79,7 +79,7 @@ class UserForm extends Component
 
     public function toggleModule(string $module): void
     {
-        $permissions = PermissionModules::all()[$module] ?? [];
+        $permissions = PermissionModules::forUsers()[$module] ?? [];
         $allSelected = collect($permissions)->every(fn ($p) => $this->overrides[$p] ?? false);
         $newValue = ! $allSelected;
 
@@ -203,7 +203,7 @@ class UserForm extends Component
     {
         return view('livewire.settings.user-form', [
             'roles' => Role::orderBy('name')->get(),
-            'moduleGroups' => PermissionModules::all(),
+            'moduleGroups' => PermissionModules::forUsers(),
         ]);
     }
 }

@@ -67,6 +67,9 @@ class DayEndReconciliation extends Model
         foreach ($transactions as $t) {
             $in = $t->direction === 'in';
             $label = $labels[$t->transactionable_type] ?? ($in ? 'Other cash in' : 'Other cash out');
+            if (! $in && $t->transactionable_type === (new PosSale)->getMorphClass()) {
+                $label = 'Cancelled sales';
+            }
             $lines[$label] = round(($lines[$label] ?? 0) + ($in ? 1 : -1) * (float) $t->amount, 2);
         }
 
@@ -85,7 +88,10 @@ class DayEndReconciliation extends Model
      */
     public function salesSummary(): array
     {
-        $sales = PosSale::with('accountTransactions.account')
+        // A sale cancelled after the closing still belongs on that day's slip.
+        $sales = PosSale::withTrashed()
+            ->with('accountTransactions.account')
+            ->where(fn ($q) => $q->whereNull('deleted_at')->orWhere('deleted_at', '>', $this->created_at))
             ->whereDate('sale_date', $this->business_date)
             ->where('sale_date', '<=', $this->created_at)
             ->get();

@@ -28,6 +28,7 @@
                             'supplier_receipt' => 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400',
                             'pos_sale' => 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
                             'pos_return' => 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-400',
+                            'sale_cancel' => 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400',
                             'stock_adjustment' => 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400',
                         ];
                         $typeLabels = [
@@ -35,6 +36,7 @@
                             'pos_sale' => 'Sale',
                             'pos_return' => 'Return',
                             'stock_adjustment' => 'Manual Adjustment',
+                            'sale_cancel' => 'Cancelled Sale',
                         ];
                     @endphp
                     <tr wire:key="movement-{{ $movement->id }}">

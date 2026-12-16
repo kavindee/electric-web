@@ -151,7 +151,7 @@ class AuditTrail extends Component
             });
 
         // POS sales
-        $this->inRange(PosSale::query(), 'sale_date')
+        $this->inRange(PosSale::withTrashed(), 'sale_date')
             ->with(['cashier', 'customer'])
             ->get()
             ->each(function ($s) use (&$events) {

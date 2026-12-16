@@ -19,7 +19,7 @@ class PosReturn extends Model
 
     public function sale()
     {
-        return $this->belongsTo(PosSale::class, 'pos_sale_id');
+        return $this->belongsTo(PosSale::class, 'pos_sale_id')->withTrashed();
     }
 
     public function requestedBy()

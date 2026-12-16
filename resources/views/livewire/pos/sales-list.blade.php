@@ -9,6 +9,7 @@
             <option value="completed">Completed</option>
             <option value="partially_returned">Partially Returned</option>
             <option value="returned">Returned</option>
+            <option value="cancelled">Cancelled</option>
         </select>
     </div>
 
@@ -41,8 +42,8 @@
                         <td class="px-4 py-3 text-gray-900 dark:text-gray-100">{{ $sale->customer->name ?? 'Walk-in' }}</td>
                         <td class="px-4 py-3 text-gray-500 dark:text-gray-400">{{ $sale->cashier->name ?? '—' }}</td>
                         <td class="px-4 py-3">
-                            <span class="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full {{ $statusStyles[$sale->status] ?? '' }}">
-                                {{ ucfirst(str_replace('_', ' ', $sale->status)) }}
+                            <span class="inline-flex items-center text-xs font-medium px-2 py-1 rounded-full {{ $sale->trashed() ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400' : ($statusStyles[$sale->status] ?? '') }}">
+                                {{ $sale->trashed() ? 'Cancelled' : ucfirst(str_replace('_', ' ', $sale->status)) }}
                             </span>
                         </td>
                         <td class="px-4 py-3 text-right text-gray-900 dark:text-gray-100">{{ number_format($sale->total_amount, 2) }}</td>
@@ -50,7 +51,9 @@
                             $currentlyDue = round($sale->due_amount - ($sale->payment_allocations_sum_amount ?? 0), 2);
                         @endphp
                         <td class="px-4 py-3 text-right">
-                            @if ($currentlyDue > 0.01)
+                            @if ($sale->trashed())
+                                <span class="text-gray-400">—</span>
+                            @elseif ($currentlyDue > 0.01)
                                 <span class="text-red-600 dark:text-red-400 font-medium">{{ number_format($currentlyDue, 2) }}</span>
                             @elseif ($sale->due_amount > 0)
                                 <span class="inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400">Paid in full</span>

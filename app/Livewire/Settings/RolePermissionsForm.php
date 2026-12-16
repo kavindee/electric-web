@@ -23,7 +23,7 @@ class RolePermissionsForm extends Component
         $this->role = $role;
         $current = $role->permissions->pluck('name')->toArray();
 
-        foreach (PermissionModules::all() as $permissions) {
+        foreach (PermissionModules::forRole($role->name) as $permissions) {
             foreach ($permissions as $permission) {
                 $this->selected[$permission] = in_array($permission, $current);
             }
@@ -32,7 +32,7 @@ class RolePermissionsForm extends Component
 
     public function toggleModule(string $module): void
     {
-        $permissions = PermissionModules::all()[$module] ?? [];
+        $permissions = PermissionModules::forRole($this->role->name)[$module] ?? [];
         $allSelected = collect($permissions)->every(fn ($p) => $this->selected[$p] ?? false);
         $newValue = ! $allSelected;
 
@@ -46,7 +46,9 @@ class RolePermissionsForm extends Component
         $this->authorize('manage roles');
 
         $before = $this->role->permissions->pluck('name')->sort()->values()->toArray();
-        $permissionNames = collect($this->selected)->filter()->keys()->toArray();
+        $permissionNames = collect($this->selected)->filter()->keys()
+            ->intersect(collect(PermissionModules::forRole($this->role->name))->flatten())
+            ->values()->toArray();
 
         $this->role->syncPermissions($permissionNames);
 
@@ -64,7 +66,7 @@ class RolePermissionsForm extends Component
     public function render()
     {
         return view('livewire.settings.role-permissions-form', [
-            'moduleGroups' => PermissionModules::all(),
+            'moduleGroups' => PermissionModules::forRole($this->role->name),
         ]);
     }
 }

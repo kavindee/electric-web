@@ -9,6 +9,21 @@ class PermissionModules
      * Used by RolesAndPermissionsSeeder AND the Role/User permission
      * editing screens — keep these in sync by only editing here.
      */
+    /** What a role's edit screen offers. Cancelling sales is for Admin / Manager only. */
+    public static function forRole(string $role): array
+    {
+        return $role === 'Admin / Manager' ? static::all() : static::forUsers();
+    }
+
+    /** What the per-user override screen offers. */
+    public static function forUsers(): array
+    {
+        return array_map(
+            fn (array $permissions) => array_values(array_diff($permissions, ['cancel sales'])),
+            static::all(),
+        );
+    }
+
     public static function all(): array
     {
         return [
@@ -33,7 +48,7 @@ class PermissionModules
             'Cashier / POS' => [
                 'access pos', 'view sales', 'initiate return',
                 'approve returns', 'perform day-end', 'view day-end history',
-                'override sale price',
+                'override sale price', 'cancel sales',
             ],
             'Money & Accounts' => [
                 'view accounts', 'view account transactions', 'settle accounts',

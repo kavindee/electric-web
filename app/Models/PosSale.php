@@ -3,13 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PosSale extends Model
 {
+    // A soft deleted sale is a cancelled one.
+    use SoftDeletes;
+
     protected $fillable = [
         'invoice_no', 'customer_id', 'cashier_id', 'subtotal',
         'discount_amount', 'total_amount', 'paid_amount',
         'due_amount', 'status', 'sale_date',
+        'cancelled_by', 'cancel_reason',
     ];
 
     protected $casts = [
@@ -29,6 +34,11 @@ class PosSale extends Model
     public function cashier()
     {
         return $this->belongsTo(User::class, 'cashier_id');
+    }
+
+    public function cancelledBy()
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
     }
 
     public function items()

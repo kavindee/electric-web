@@ -80,7 +80,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/customers/{customer}', CustomerDetail::class)->name('customers.show');
     Route::get('/pos', PosScreen::class)->name('pos.screen');
     Route::get('/pos/sales', SalesList::class)->name('pos.sales.index');
-    Route::get('/pos/sales/{sale}', SaleDetail::class)->name('pos.sales.show');
+    Route::get('/pos/sales/{sale}', SaleDetail::class)->withTrashed()->name('pos.sales.show');
     Route::get('/pos/sales/{sale}/return', ReturnForm::class)->name('pos.returns.create');
     Route::get('/pos/returns', ReturnsApprovalQueue::class)->name('pos.returns.index');
     Route::get('/pos/returns/history', \App\Livewire\Pos\ReturnHistory::class)->name('pos.returns.history');
