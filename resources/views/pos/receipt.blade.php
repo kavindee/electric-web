@@ -61,12 +61,23 @@
             padding-bottom: 3px;
         }
         td {
-            padding: 4px 0;
+            padding: 1px 0;
             vertical-align: top;
         }
         th + th, td + td {
             padding-left: 8px;
             white-space: nowrap;
+        }
+        .item-name {
+            padding-top: 5px;
+        }
+        .item-qty {
+            padding-left: 8px;
+        }
+        .saved {
+            margin-top: 8px;
+            font-size: 14px;
+            font-weight: 900;
         }
         .text-right {
             text-align: right;
@@ -114,16 +125,18 @@
         <thead>
             <tr>
                 <th>Item</th>
-                <th class="text-right">Qty</th>
-                <th class="text-right">Total</th>
+                <th class="text-right">Amount</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($sale->items as $line)
+                {{-- Full price: the discount is shown once, below the subtotal. --}}
                 <tr>
-                    <td>{{ $line->item->name ?? 'Item' }}</td>
-                    <td class="text-right">{{ $line->quantity }}</td>
-                    <td class="text-right">{{ number_format($line->line_total, 2) }}</td>
+                    <td colspan="2" class="item-name">{{ $line->item->name ?? 'Item' }}</td>
+                </tr>
+                <tr>
+                    <td class="item-qty">{{ $line->quantity }} x {{ number_format($line->unit_price, 2) }}</td>
+                    <td class="text-right">{{ number_format($line->quantity * $line->unit_price, 2) }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -151,6 +164,10 @@
     </div>
 
     <div class="divider"></div>
+
+    @if ($sale->discount_amount > 0)
+        <div class="center saved">You saved {{ $companySettings->currency_symbol ?? 'Rs.' }} {{ number_format($sale->discount_amount, 2) }}</div>
+    @endif
 
     <div class="center footer">
         Thank you for your business!<br>
