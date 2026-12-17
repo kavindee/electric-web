@@ -11,13 +11,14 @@ class Item extends Model
 
     protected $fillable = [
         'name', 'barcode', 'item_category_id', 'unit_id',
-        'cost_price', 'selling_price', 'reorder_level',
+        'cost_price', 'selling_price', 'discount_price', 'reorder_level',
         'current_stock', 'is_active', 'created_by',
     ];
 
     protected $casts = [
         'cost_price' => 'decimal:2',
         'selling_price' => 'decimal:2',
+        'discount_price' => 'decimal:2',
         'is_active' => 'boolean',
     ];
 

@@ -39,8 +39,11 @@
                                     <span class="text-xs text-gray-500 dark:text-gray-400">
                                         {{ $result->category->name ?? 'Uncategorized' }} · {{ $result->current_stock }} in stock
                                     </span>
-                                    <span class="text-sm font-semibold text-brand-blue">
-                                        {{ number_format($result->selling_price, 2) }}
+                                    <span class="text-right">
+                                        <span class="block text-sm font-semibold text-brand-blue">{{ number_format($result->selling_price, 2) }}</span>
+                                        @if ($result->discount_price !== null)
+                                            <span class="block text-xs font-medium text-green-600 dark:text-green-400">Discount price {{ number_format($result->discount_price, 2) }}</span>
+                                        @endif
                                     </span>
                                 </div>
                             </button>
@@ -78,6 +81,12 @@
                                 <td class="px-3 py-2 text-gray-900 dark:text-gray-100">
                                     {{ $line['name'] }}
                                     @barcodes<span class="block text-xs font-mono text-gray-400">{{ $line['barcode'] }}</span>@endbarcodes
+                                    @if (($line['discount_price'] ?? null) !== null)
+                                        <label class="mt-1 flex items-center gap-1.5 text-xs font-medium text-green-700 dark:text-green-400 cursor-pointer">
+                                            <input type="checkbox" wire:model.live="cart.{{ $itemId }}.use_discount_price" class="rounded border-gray-300 text-brand-blue focus:ring-brand-blue">
+                                            Give discount price ({{ number_format($line['discount_price'], 2) }})
+                                        </label>
+                                    @endif
                                 </td>
                                 <td class="px-3 py-2">
                                     <input type="number" min="1" max="{{ $line['max_stock'] }}" wire:model.blur="cart.{{ $itemId }}.quantity" class="w-16 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
@@ -93,7 +102,10 @@
                                     @endcan
                                 </td>
                                 <td class="px-3 py-2">
-                                    <div class="flex items-center gap-1">
+                                    @if (! empty($line['use_discount_price']))
+                                        <span class="text-green-700 dark:text-green-400 font-medium">{{ number_format($this->lineDiscountAmount($line), 2) }}</span>
+                                    @endif
+                                    <div class="flex items-center gap-1 {{ ! empty($line['use_discount_price']) ? 'hidden' : '' }}">
                                         <input type="number" step="0.01" min="0" wire:model.blur="cart.{{ $itemId }}.discount_value" class="w-16 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-2 py-1.5 text-sm">
                                         <select wire:model.blur="cart.{{ $itemId }}.discount_type" class="rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-1 py-1.5 text-xs">
                                             <option value="fixed">Rs.</option>

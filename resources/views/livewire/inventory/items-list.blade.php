@@ -4,7 +4,7 @@
         editingId: null,
         importOpen: false,
         importResultsOpen: false,
-        form: { barcode: '', name: '', item_category_id: '', unit_id: '', cost_price: '', selling_price: '', reorder_level: 0 },
+        form: { barcode: '', name: '', item_category_id: '', unit_id: '', cost_price: '', selling_price: '', discount_price: '', reorder_level: 0 },
         categorySearch: '',
         categoryDropdownOpen: false,
         unitSearch: '',
@@ -155,7 +155,7 @@
             this.cleared = {};
             this.barcodeTakenBy = null;
             this.editingId = null;
-            this.form = { barcode: '', name: '', item_category_id: '', unit_id: '', cost_price: '', selling_price: '', reorder_level: 0 };
+            this.form = { barcode: '', name: '', item_category_id: '', unit_id: '', cost_price: '', selling_price: '', discount_price: '', reorder_level: 0 };
             this.categorySearch = '';
             this.unitSearch = '';
             this.open = true;
@@ -175,6 +175,7 @@
                 unit_id: item.unit_id,
                 cost_price: item.cost_price,
                 selling_price: item.selling_price,
+                discount_price: item.discount_price ?? '',
                 reorder_level: item.reorder_level,
             };
             const cat = this.allCategories.find(c => c.id == item.item_category_id);
@@ -342,6 +343,7 @@
                             @endif
                         </button>
                     </th>
+                    <th class="px-4 py-3 font-medium text-right whitespace-nowrap">Discount Price</th>
                     <th class="px-4 py-3 font-medium text-right">
                         <button type="button" wire:click="applySort('current_stock')" class="flex items-center gap-1 ml-auto hover:text-gray-700 dark:hover:text-gray-200">
                             Stock
@@ -363,6 +365,7 @@
                         <td class="px-4 py-3 text-gray-500 dark:text-gray-400">{{ $item->unit->short_code ?? '—' }}</td>
                         <td class="px-4 py-3 text-right text-gray-500 dark:text-gray-400">{{ number_format($item->cost_price, 2) }}</td>
                         <td class="px-4 py-3 text-right text-gray-900 dark:text-gray-100">{{ number_format($item->selling_price, 2) }}</td>
+                        <td class="px-4 py-3 text-right text-gray-500 dark:text-gray-400">{{ $item->discount_price === null ? '—' : number_format($item->discount_price, 2) }}</td>
                         <td class="px-4 py-3 text-right">
                             <span class="{{ $item->isLowStock() ? 'text-red-600 dark:text-red-400 font-medium' : 'text-gray-700 dark:text-gray-300' }}">
                                 {{ $item->current_stock }}
@@ -429,7 +432,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="px-4 py-8 text-center text-gray-400">No items found.</td>
+                        <td colspan="10" class="px-4 py-8 text-center text-gray-400">No items found.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -475,7 +478,7 @@
 
             <div class="px-6 py-5 space-y-4">
                 <p class="text-sm text-gray-500 dark:text-gray-400">
-                    Upload an .xlsx file with @barcodes Barcode, @endbarcodes Name, Category, Unit, Cost Price, Selling Price, and Reorder Level columns.
+                    Upload an .xlsx file with @barcodes Barcode, @endbarcodes Name, Category, Unit, Cost Price, Selling Price, Reorder Level and (optional) Discount Price columns.
                     Rows with duplicate @barcodes barcodes @else names @endbarcodes or unknown categories/units will be skipped and reported.
                 </p>
 
@@ -736,6 +739,20 @@
                         >
                         @error('selling_price') <p x-show="!cleared.selling_price" class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                     </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Discount Price <span class="text-gray-400 font-normal">(optional)</span></label>
+                    <input
+                        type="number" step="0.01" min="0"
+                        x-model="form.discount_price"
+                        @input="cleared.discount_price = true"
+                        class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm focus:border-brand-blue focus:ring-1 focus:ring-brand-blue outline-none transition"
+                        placeholder="Leave empty if none"
+                    >
+                    <p class="text-xs text-gray-400 mt-1.5">A lower price the cashier can give to selected customers.</p>
+                    <p x-show="Number(form.discount_price) > 0 && Number(form.discount_price) < Number(form.cost_price)" x-cloak class="text-amber-600 dark:text-amber-400 text-xs mt-1">This is below the cost price, so you would sell at a loss.</p>
+                    @error('discount_price') <p x-show="!cleared.discount_price" class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
                 </div>
 
                 <div>

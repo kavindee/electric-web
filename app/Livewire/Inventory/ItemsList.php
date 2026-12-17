@@ -116,12 +116,18 @@ class ItemsList extends Component
 
         $barcodes = CompanySettings::barcodesEnabled();
 
+        // An empty box means the item has no discount price.
+        if (($data['discount_price'] ?? '') === '') {
+            $data['discount_price'] = null;
+        }
+
         $rules = [
             'name' => 'required|string|max:255',
             'item_category_id' => 'required|exists:item_categories,id',
             'unit_id' => 'required|exists:units,id',
             'cost_price' => 'required|numeric|min:0',
             'selling_price' => 'required|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0.01|lt:selling_price',
             'reorder_level' => 'required|integer|min:0',
         ];
 
@@ -137,11 +143,12 @@ class ItemsList extends Component
 
         $validated = Validator::make($data, $rules, [
             'barcode.unique' => "The barcode '" . ($data['barcode'] ?? '') . "' is already assigned to another item.",
+            'discount_price.lt' => 'The discount price must be lower than the selling price.',
         ])->validate();
 
         if ($editingId) {
             $item = Item::findOrFail($editingId);
-            $before = $item->only(['name', 'barcode', 'cost_price', 'selling_price', 'reorder_level']);
+            $before = $item->only(['name', 'barcode', 'cost_price', 'selling_price', 'discount_price', 'reorder_level']);
             $item->update($validated);
 
             app(ActivityLogService::class)->log(
@@ -378,9 +385,9 @@ class ItemsList extends Component
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Items');
 
-        $headers = ['Barcode', 'Name', 'Category', 'Unit', 'Cost Price', 'Selling Price', 'Reorder Level', 'Current Stock', 'Status'];
+        $headers = ['Barcode', 'Name', 'Category', 'Unit', 'Cost Price', 'Selling Price', 'Reorder Level', 'Discount Price', 'Current Stock', 'Status'];
         $sheet->fromArray($headers, null, 'A1');
-        $sheet->getStyle('A1:I1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:J1')->getFont()->setBold(true);
 
         $row = 2;
         foreach ($items as $item) {
@@ -391,8 +398,9 @@ class ItemsList extends Component
             $sheet->setCellValue("E{$row}", (float) $item->cost_price);
             $sheet->setCellValue("F{$row}", (float) $item->selling_price);
             $sheet->setCellValue("G{$row}", $item->reorder_level);
-            $sheet->setCellValue("H{$row}", $item->current_stock);
-            $sheet->setCellValue("I{$row}", $item->is_active ? 'Active' : 'Inactive');
+            $sheet->setCellValue("H{$row}", $item->discount_price === null ? '' : (float) $item->discount_price);
+            $sheet->setCellValue("I{$row}", $item->current_stock);
+            $sheet->setCellValue("J{$row}", $item->is_active ? 'Active' : 'Inactive');
             $row++;
         }
 
@@ -401,7 +409,7 @@ class ItemsList extends Component
         $sheet->getStyle('A2:A' . ($row - 1))->getNumberFormat()->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
 
 
-        foreach (range('A', 'I') as $col) {
+        foreach (range('A', 'J') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
@@ -427,9 +435,9 @@ class ItemsList extends Component
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Items Template');
 
-        $headers = ['Barcode', 'Name', 'Category', 'Unit', 'Cost Price', 'Selling Price', 'Reorder Level'];
+        $headers = ['Barcode', 'Name', 'Category', 'Unit', 'Cost Price', 'Selling Price', 'Reorder Level', 'Discount Price'];
         $sheet->fromArray($headers, null, 'A1');
-        $sheet->getStyle('A1:G1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:H1')->getFont()->setBold(true);
 
         // One example row so the expected format is obvious
         $sheet->setCellValueExplicit('A2', '8901234500999', DataType::TYPE_STRING);
@@ -439,10 +447,11 @@ class ItemsList extends Component
         $sheet->setCellValue('E2', 500);
         $sheet->setCellValue('F2', 750);
         $sheet->setCellValue('G2', 10);
+        $sheet->setCellValue('H2', 650);
 
         $sheet->getStyle('A2')->getNumberFormat()->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
 
-        foreach (range('A', 'G') as $col) {
+        foreach (range('A', 'H') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
@@ -476,6 +485,10 @@ class ItemsList extends Component
         $hasBarcodeColumn = strtolower(trim((string) ($header[0] ?? ''))) === 'barcode';
         $barcodes = CompanySettings::barcodesEnabled();
 
+        // Older files have no Discount Price column (or Current Stock in that place).
+        $discountHeader = strtolower(trim((string) ($header[$hasBarcodeColumn ? 7 : 6] ?? '')));
+        $hasDiscountColumn = $discountHeader === 'discount price';
+
         $categories = ItemCategory::pluck('id', 'name')
             ->mapWithKeys(fn ($id, $name) => [strtolower(trim($name)) => $id]);
         $units = Unit::pluck('id', 'name')
@@ -491,7 +504,8 @@ class ItemsList extends Component
                 array_unshift($row, null);
             }
 
-            [$barcode, $name, $categoryName, $unitName, $costPrice, $sellingPrice, $reorderLevel] = array_pad($row, 7, null);
+            [$barcode, $name, $categoryName, $unitName, $costPrice, $sellingPrice, $reorderLevel, $discountPrice] = array_pad($row, 8, null);
+            $discountPrice = $hasDiscountColumn ? trim((string) $discountPrice) : '';
 
             $barcode = trim((string) $barcode);
             $name = trim((string) $name);
@@ -538,6 +552,11 @@ class ItemsList extends Component
                 continue;
             }
 
+            if ($discountPrice !== '' && (! is_numeric($discountPrice) || $discountPrice <= 0 || $discountPrice >= $sellingPrice)) {
+                $skipped[] = ['row' => $rowNumber, 'reason' => 'Discount price must be a number below the selling price.'];
+                continue;
+            }
+
             $item = Item::create([
                 'barcode' => $barcode !== '' ? $barcode : null,
                 'name' => $name,
@@ -545,6 +564,7 @@ class ItemsList extends Component
                 'unit_id' => $unitId,
                 'cost_price' => (float) $costPrice,
                 'selling_price' => (float) $sellingPrice,
+                'discount_price' => $discountPrice === '' ? null : (float) $discountPrice,
                 'reorder_level' => is_numeric($reorderLevel) ? (int) $reorderLevel : 0,
                 'is_active' => true,
                 'created_by' => auth()->id(),

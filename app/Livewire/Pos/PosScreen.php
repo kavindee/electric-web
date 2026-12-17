@@ -79,6 +79,8 @@ class PosScreen extends Component
                 'unit_price' => (float) $item->selling_price,
                 'discount_type' => 'fixed',
                 'discount_value' => 0,
+                'discount_price' => $item->discount_price === null ? null : (float) $item->discount_price,
+                'use_discount_price' => false,
                 'max_stock' => $item->current_stock,
             ];
         }
@@ -157,6 +159,14 @@ class PosScreen extends Component
     public function lineDiscountAmount(array $line): float
     {
         $lineSubtotal = ($line['quantity'] ?? 0) * ($line['unit_price'] ?? 0);
+
+        // The item's discount price replaces whatever is in the discount boxes.
+        if (! empty($line['use_discount_price']) && isset($line['discount_price'])) {
+            $amount = ($line['quantity'] ?? 0) * (($line['unit_price'] ?? 0) - $line['discount_price']);
+
+            return round(min(max($amount, 0), $lineSubtotal), 2);
+        }
+
         $type = $line['discount_type'] ?? 'fixed';
         $value = (float) ($line['discount_value'] ?? 0);
 
@@ -299,6 +309,21 @@ class PosScreen extends Component
                 }
 
                 $this->cart[$itemId]['unit_price'] = (float) $item->selling_price;
+            }
+        }
+
+        // The discount price always comes from the item, not from the browser.
+        foreach ($this->cart as $itemId => $line) {
+            if (empty($line['use_discount_price'])) {
+                continue;
+            }
+
+            $price = Item::find($itemId)?->discount_price;
+            $this->cart[$itemId]['discount_price'] = $price === null ? null : (float) $price;
+
+            if ($price === null) {
+                $this->addError('cart', "'{$line['name']}' no longer has a discount price. Untick it and try again.");
+                return;
             }
         }
 
