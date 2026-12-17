@@ -125,7 +125,7 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Cash in Drawer (Today)</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Cash in Drawer</p>
                     <p class="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 break-words sm:truncate">
                         {{ $companySettings->currency_symbol ?? 'Rs.' }} {{ number_format($this->cashInDrawer, 2) }}
                     </p>

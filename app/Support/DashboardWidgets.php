@@ -32,7 +32,7 @@ class DashboardWidgets
                 'permission' => 'view suppliers',
             ],
             'cash_in_drawer' => [
-                'label' => 'Cash in Drawer (Today)',
+                'label' => 'Cash in Drawer',
                 'permission' => 'perform day-end',
             ],
             'unsettled_card_koko' => [

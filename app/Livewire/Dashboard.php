@@ -123,23 +123,7 @@ class Dashboard extends Component
             return null;
         }
 
-        $cashAccountId = Account::where('type', 'cash')->value('id');
-
-        if (! $cashAccountId) {
-            return 0;
-        }
-
-        $in = AccountTransaction::where('account_id', $cashAccountId)
-            ->whereDate('created_at', today())
-            ->where('direction', 'in')
-            ->sum('amount');
-
-        $out = AccountTransaction::where('account_id', $cashAccountId)
-            ->whereDate('created_at', today())
-            ->where('direction', 'out')
-            ->sum('amount');
-
-        return $in - $out;
+        return \App\Models\DayEndReconciliation::currentCash();
     }
 
     #[Computed]

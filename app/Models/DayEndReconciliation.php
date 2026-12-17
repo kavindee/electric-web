@@ -83,6 +83,37 @@ class DayEndReconciliation extends Model
     }
 
     /**
+     * What should be in the drawer right now: the last counted cash plus every
+     * cash movement since that closing.
+     */
+    public static function currentCash(): float
+    {
+        $last = static::orderByDesc('business_date')->orderByDesc('id')->first();
+
+        $transactions = AccountTransaction::whereHas('account', fn ($q) => $q->where('type', 'cash'))
+            ->when($last, fn ($q) => $q->where('created_at', '>', $last->created_at))
+            ->get(['direction', 'amount']);
+
+        $movement = $transactions->sum(fn ($t) => $t->direction === 'in' ? (float) $t->amount : -(float) $t->amount);
+
+        return round(($last ? (float) $last->actual_counted_cash : 0) + $movement, 2);
+    }
+
+    /** Only the latest closing can be changed: later ones build on the earlier. */
+    public function isLatest(): bool
+    {
+        return ! static::whereDate('business_date', '>', $this->business_date)->exists();
+    }
+
+    /** When the closing would move to if it were recalculated now. */
+    public function recalculationTime(): Carbon
+    {
+        $end = $this->business_date->copy()->endOfDay()->startOfSecond();
+
+        return now()->lt($end) ? now()->startOfSecond() : $end;
+    }
+
+    /**
      * Shop-wide sales for the business date, up to the moment of closing, so a
      * reprint shows the same figures. Same scope as the expected cash.
      */

@@ -59,6 +59,13 @@ class User extends Authenticatable
             || ($this->hasRole('Admin / Manager') && $this->can('cancel sales'));
     }
 
+    /** Only Super Admin, or an Admin / Manager whose role allows it. */
+    public function canEditDayEnd(): bool
+    {
+        return $this->hasRole('Super Admin')
+            || ($this->hasRole('Admin / Manager') && $this->can('edit day-end'));
+    }
+
     public function deniedPermissions()
     {
         return $this->belongsToMany(\Spatie\Permission\Models\Permission::class, 'user_denied_permissions');

@@ -63,6 +63,7 @@ class AppServiceProvider extends ServiceProvider
             'supplier_ledger_entry' => \App\Models\SupplierLedgerEntry::class,
             'customer_ledger_entry' => \App\Models\CustomerLedgerEntry::class,
             'expense_category' => \App\Models\ExpenseCategory::class,
+            'day_end' => \App\Models\DayEndReconciliation::class,
         ]);
 
         Blade::if('barcodes', fn () => CompanySettings::barcodesEnabled());
