@@ -50,6 +50,10 @@
                         @empty
                             <div class="px-4 py-3 text-sm text-gray-400">No matching items.</div>
                         @endforelse
+                        {{-- A full page means there may be more: fetch them when this scrolls into view. --}}
+                        @if ($this->itemResults->count() >= $resultLimit)
+                            <div wire:key="more-{{ $resultLimit }}" x-intersect.once="$wire.loadMoreItems()" class="px-4 py-3 text-center text-xs text-gray-400">Loading more items...</div>
+                        @endif
                     </div>
                 </div>
 

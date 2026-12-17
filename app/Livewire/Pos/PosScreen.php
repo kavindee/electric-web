@@ -21,6 +21,7 @@ class PosScreen extends Component
 {
     public string $itemSearch = '';
     public ?int $itemCategoryFilter = null;
+    public int $resultLimit = 30; // grows as the cashier scrolls the item list
     public array $cart = []; // item_id => ['name','barcode','quantity','unit_price','discount_type','discount_value','max_stock']
     public array $qtyWarnings = [];
 
@@ -56,7 +57,22 @@ class PosScreen extends Component
             });
         }
 
-        return $query->orderBy('name')->limit(12)->get();
+        return $query->orderBy('name')->limit($this->resultLimit)->get();
+    }
+
+    public function loadMoreItems(): void
+    {
+        $this->resultLimit += 30;
+    }
+
+    public function updatedItemSearch(): void
+    {
+        $this->resultLimit = 30;
+    }
+
+    public function updatedItemCategoryFilter(): void
+    {
+        $this->resultLimit = 30;
     }
 
     public function addItem(int $itemId): void
