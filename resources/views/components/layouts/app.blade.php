@@ -28,8 +28,9 @@
             </div>
 
             <nav class="p-3 space-y-1 text-sm">
-                <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 {{ request()->routeIs('dashboard') ? 'bg-brand-blue/10 text-brand-blue font-medium' : '' }}">
-                    📊 Dashboard
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-2 px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700 {{ request()->routeIs('dashboard') ? 'bg-brand-blue/10 text-brand-blue font-medium' : '' }}">
+                    <img src="/images/dashboard-icon.png?v=1" alt="" class="h-5 w-5 shrink-0">
+                    Dashboard
                 </a>
 
                 @canany(['view items', 'create items', 'edit items', 'adjust stock', 'view stock history', 'manage categories', 'manage units', 'view low stock alerts'])
