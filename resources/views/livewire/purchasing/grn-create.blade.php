@@ -4,11 +4,11 @@
         itemSearchLocal: '',
         allItems: @js($items->map(fn($i) => ['id' => $i->id, 'name' => $i->name, 'barcode' => $i->barcode])),
         get filteredItems() {
-            if (!this.itemSearchLocal) return this.allItems.slice(0, 8);
+            if (!this.itemSearchLocal) return this.allItems;
             const q = this.itemSearchLocal.toLowerCase();
             return this.allItems.filter(i =>
                 i.name.toLowerCase().includes(q) || (i.barcode || '').toLowerCase().includes(q)
-            ).slice(0, 8);
+            );
         },
         selectItem(item) {
             $wire.addItem(item.id);
