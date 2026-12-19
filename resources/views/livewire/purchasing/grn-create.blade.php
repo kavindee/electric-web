@@ -1,6 +1,25 @@
 <div
     x-data="{
         itemDropdownOpen: false,
+        quickOpen: false,
+        quickSaving: false,
+        quick: { barcode: '', name: '', item_category_id: '', unit_id: '', cost_price: '', selling_price: '' },
+        openQuick() {
+            $wire.clearErrors();
+            this.quick = { barcode: '', name: this.itemSearchLocal, item_category_id: '', unit_id: '', cost_price: '', selling_price: '' };
+            this.itemDropdownOpen = false;
+            this.quickOpen = true;
+            this.$nextTick(() => (this.$refs.quickBarcode || this.$refs.quickName).focus());
+        },
+        async saveQuick() {
+            if (this.quickSaving) return;
+            this.quickSaving = true;
+            const item = await $wire.quickAddItem(this.quick).finally(() => this.quickSaving = false);
+            if (!item?.id) return;
+            this.allItems.push(item);
+            this.quickOpen = false;
+            this.selectItem(item);
+        },
         itemSearchLocal: '',
         allItems: @js($items->map(fn($i) => ['id' => $i->id, 'name' => $i->name, 'barcode' => $i->barcode])),
         get filteredItems() {
@@ -113,7 +132,8 @@
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-6 mb-6">
         <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Items</h2>
 
-        <div class="relative mb-4" @click.outside="itemDropdownOpen = false">
+        <div class="flex gap-2 mb-4">
+        <div class="relative flex-1 max-w-md" @click.outside="itemDropdownOpen = false">
             <input
                 type="text"
                 x-ref="itemSearch"
@@ -143,6 +163,10 @@
                     </button>
                 </template>
             </div>
+        </div>
+        @can('create items')
+            <button type="button" @click="openQuick()" class="px-4 py-2.5 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 whitespace-nowrap">+ Quick Add Item</button>
+        @endcan
         </div>
         @error('lines') <p class="text-red-500 text-xs mb-3">{{ $message }}</p> @enderror
 
@@ -209,4 +233,68 @@
             <span wire:loading wire:target="save">Saving...</span>
         </button>
     </div>
+    @can('create items')
+        <div x-show="quickOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center px-4" @keydown.escape.window="quickOpen = false">
+            <div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm" @click="quickOpen = false"></div>
+            <form @submit.prevent="saveQuick()" class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-6 space-y-4">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Quick Add Item</h2>
+                <p class="text-xs text-gray-400 -mt-2">Stock starts at 0. This GRN adds it when you save.</p>
+
+                @barcodes
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Barcode</label>
+                    <input type="text" x-ref="quickBarcode" x-model="quick.barcode" @keydown.enter.prevent="$refs.quickName.focus()" autocomplete="off" placeholder="Scan or type barcode" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm font-mono">
+                    @error('barcode') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                </div>
+                @endbarcodes
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Name</label>
+                    <input type="text" x-ref="quickName" x-model="quick.name" autocomplete="off" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm">
+                    @error('name') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Category</label>
+                        <select x-model="quick.item_category_id" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3 py-2.5 text-sm">
+                            <option value="">Select category</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}">{{ $category->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('item_category_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Unit</label>
+                        <select x-model="quick.unit_id" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3 py-2.5 text-sm">
+                            <option value="">Select unit</option>
+                            @foreach ($units as $unit)
+                                <option value="{{ $unit->id }}">{{ $unit->name }} ({{ $unit->short_code }})</option>
+                            @endforeach
+                        </select>
+                        @error('unit_id') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Cost Price</label>
+                        <input type="number" step="0.01" min="0" x-model="quick.cost_price" placeholder="0.00" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm">
+                        @error('cost_price') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Selling Price</label>
+                        <input type="number" step="0.01" min="0" x-model="quick.selling_price" placeholder="0.00" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm">
+                        @error('selling_price') <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" @click="quickOpen = false" class="px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Cancel</button>
+                    <button type="submit" :disabled="quickSaving" :class="quickSaving ? 'opacity-50 cursor-not-allowed' : ''" class="px-5 py-2.5 bg-brand-blue text-white text-sm font-medium rounded-lg hover:bg-brand-blue/90">Save &amp; Add to GRN</button>
+                </div>
+            </form>
+        </div>
+    @endcan
 </div>

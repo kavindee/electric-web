@@ -5,7 +5,12 @@ namespace App\Livewire\Purchasing;
 use App\Models\Account;
 use App\Models\GoodsReceivedNote;
 use App\Models\GrnItem;
+use App\Models\CompanySettings;
 use App\Models\Item;
+use App\Models\ItemCategory;
+use App\Models\Unit;
+use App\Services\ActivityLogService;
+use Illuminate\Validation\Rule;
 use App\Models\Supplier;
 use App\Services\AccountTransactionService;
 use App\Services\StockMovementService;
@@ -30,6 +35,50 @@ class GrnCreate extends Component
     {
         $this->authorize('create grn');
         $this->receivedDate = now()->format('Y-m-d');
+    }
+
+    public function clearErrors(): void
+    {
+        $this->resetErrorBag();
+    }
+
+    /**
+     * Create a new item from the GRN screen. Stock starts at 0: this GRN adds it.
+     * Returns the item so the page can list it and add it to the note.
+     */
+    public function quickAddItem(array $data): array
+    {
+        $this->authorize('create items');
+
+        $rules = [
+            'name' => 'required|string|max:255',
+            'item_category_id' => 'required|exists:item_categories,id',
+            'unit_id' => 'required|exists:units,id',
+            'cost_price' => 'required|numeric|min:0',
+            'selling_price' => 'required|numeric|min:0',
+        ];
+
+        if (CompanySettings::barcodesEnabled()) {
+            $rules['barcode'] = ['required', 'string', 'max:255', Rule::unique('items', 'barcode')->whereNull('deleted_at')];
+        }
+
+        $validated = Validator::make($data, $rules, [
+            'barcode.unique' => "The barcode '" . ($data['barcode'] ?? '') . "' is already assigned to another item.",
+        ])->validate();
+
+        $item = Item::create($validated + [
+            'reorder_level' => 0,
+            'is_active' => true,
+            'created_by' => auth()->id(),
+        ]);
+
+        app(ActivityLogService::class)->log(
+            action: 'created',
+            description: "Created item '{$item->name}' from the goods received screen",
+            subject: $item,
+        );
+
+        return ['id' => $item->id, 'name' => $item->name, 'barcode' => $item->barcode];
     }
 
     public function getSearchResultsProperty()
@@ -212,6 +261,8 @@ class GrnCreate extends Component
             'suppliers' => Supplier::where('is_active', true)->orderBy('name')->get(),
             'accounts' => Account::orderBy('id')->get(),
             'items' => Item::where('is_active', true)->orderBy('name')->get(),
+            'categories' => ItemCategory::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'units' => Unit::orderBy('name')->get(['id', 'name', 'short_code']),
         ]);
     }
 }
